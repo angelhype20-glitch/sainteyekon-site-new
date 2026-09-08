@@ -142,9 +142,56 @@ body.menu-open .menu-overlay{opacity:1;visibility:visible}
   text-transform:uppercase;
 }
 
+/* SOCIALS */
+
+.menu-socials{
+  margin-top:55px;
+  padding-top:22px;
+  border-top:1px solid var(--muted);
+}
+
+.menu-socials-title{
+  margin-bottom:16px;
+  font-size:.62rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.social-icons{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.social-icon{
+  width:38px;
+  height:38px;
+  border:1px solid currentColor;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:
+    background .2s ease,
+    color .2s ease,
+    transform .2s ease;
+}
+
+.social-icon svg{
+  width:18px;
+  height:18px;
+  fill:currentColor;
+}
+
+.social-icon:hover{
+  background:var(--fg);
+  color:var(--bg);
+  transform:translateY(-2px);
+}
+
 .menu-email{
   display:block;
-  margin-top:70px;
+  margin-top:28px;
   padding-top:20px;
   border-top:1px solid var(--muted);
   font-size:12px;
@@ -559,6 +606,20 @@ footer p{
   text-transform:uppercase;
 }
 
+/* FOOTER SOCIALS */
+
+.footer-socials{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin:25px 0 30px;
+}
+
+.footer-socials .social-icon{
+  width:42px;
+  height:42px;
+}
+
 .lightbox{
   position:fixed;
   inset:0;
@@ -699,6 +760,97 @@ footer p{
     <button class="menu-link" onclick="showSection('angel')">ANGEL'S VERSION</button>
 
   </nav>
+
+  <!-- SOCIAL MEDIA -->
+
+  <div class="menu-socials">
+
+    <div class="menu-socials-title">
+      FIND SAINT EYEKON
+    </div>
+
+    <div class="social-icons">
+
+      <!-- INSTAGRAM -->
+      <a
+        class="social-icon"
+        href="https://instagram.com/sainteyekon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Saint Eyekon on Instagram">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"
+                fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4"
+                  fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="17.5" cy="6.5" r="1.2"/>
+        </svg>
+
+      </a>
+
+      <!-- TIKTOK -->
+      <a
+        class="social-icon"
+        href="https://tiktok.com/@sainteyekon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Saint Eyekon on TikTok">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.5 3c.3 2.2 1.6 3.7 3.5 4.1v3
+                   c-1.4-.1-2.6-.5-3.6-1.2v6.2
+                   c0 4-2.8 6.2-6.3 6.2
+                   C7.2 21.3 5 19.2 5 16.1
+                   c0-3.3 2.5-5.7 6-5.8v3.1
+                   c-1.6.1-2.7 1-2.7 2.5
+                   0 1.2.9 2.2 2.2 2.2
+                   1.5 0 2.6-1.1 2.6-3.1V3h3.4z"/>
+        </svg>
+
+      </a>
+
+      <!-- X -->
+      <a
+        class="social-icon"
+        href="https://x.com/sainteyekon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Saint Eyekon on X">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3
+                   l-4.9-6.4L6.4 22H3.3l7.3-8.4L2.8 2h6.5
+                   l4.4 5.8L18.9 2zm-1.1 17.7h1.7L8.3 4.2H6.5
+                   l11.3 15.5z"/>
+        </svg>
+
+      </a>
+
+      <!-- YOUTUBE -->
+      <a
+        class="social-icon"
+        href="https://youtube.com/@sainteyekon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Saint Eyekon on YouTube">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.6 7.2a2.9 2.9 0 0 0-2-2
+                   C17.8 4.7 12 4.7 12 4.7
+                   s-5.8 0-7.6.5a2.9 2.9 0 0 0-2 2
+                   A30 30 0 0 0 2 12a30 30 0 0 0 .4 4.8
+                   2.9 2.9 0 0 0 2 2c1.8.5 7.6.5 7.6.5
+                   s5.8 0 7.6-.5a2.9 2.9 0 0 0 2-2
+                   A30 30 0 0 0 22 12a30 30 0 0 0-.4-4.8z
+                   M10 15.5v-7l6 3.5-6 3.5z"/>
+        </svg>
+
+      </a>
+
+    </div>
+
+  </div>
 
   <a class="menu-email" href="mailto:sainteyekon20@gmail.com">
     sainteyekon20@gmail.com
@@ -845,8 +997,93 @@ footer p{
 </main>
 
 <footer>
+
   <div class="footer-star">⭑</div>
+
+  <div class="footer-socials">
+
+    <!-- INSTAGRAM -->
+    <a
+      class="social-icon"
+      href="https://instagram.com/sainteyekon"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Instagram">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"
+              fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="12" r="4"
+                fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="17.5" cy="6.5" r="1.2"/>
+      </svg>
+
+    </a>
+
+    <!-- TIKTOK -->
+    <a
+      class="social-icon"
+      href="https://tiktok.com/@sainteyekon"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="TikTok">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M16.5 3c.3 2.2 1.6 3.7 3.5 4.1v3
+                 c-1.4-.1-2.6-.5-3.6-1.2v6.2
+                 c0 4-2.8 6.2-6.3 6.2
+                 C7.2 21.3 5 19.2 5 16.1
+                 c0-3.3 2.5-5.7 6-5.8v3.1
+                 c-1.6.1-2.7 1-2.7 2.5
+                 0 1.2.9 2.2 2.2 2.2
+                 1.5 0 2.6-1.1 2.6-3.1V3h3.4z"/>
+      </svg>
+
+    </a>
+
+    <!-- X -->
+    <a
+      class="social-icon"
+      href="https://x.com/sainteyekon"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="X">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3
+                 l-4.9-6.4L6.4 22H3.3l7.3-8.4L2.8 2h6.5
+                 l4.4 5.8L18.9 2zm-1.1 17.7h1.7L8.3 4.2H6.5
+                 l11.3 15.5z"/>
+      </svg>
+
+    </a>
+
+    <!-- YOUTUBE -->
+    <a
+      class="social-icon"
+      href="https://youtube.com/@sainteyekon"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="YouTube">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21.6 7.2a2.9 2.9 0 0 0-2-2
+                 C17.8 4.7 12 4.7 12 4.7
+                 s-5.8 0-7.6.5a2.9 2.9 0 0 0-2 2
+                 A30 30 0 0 0 2 12a30 30 0 0 0 .4 4.8
+                 2.9 2.9 0 0 0 2 2c1.8.5 7.6.5 7.6.5
+                 s5.8 0 7.6-.5a2.9 2.9 0 0 0 2-2
+                 A30 30 0 0 0 22 12a30 30 0 0 0-.4-4.8z
+                 M10 15.5v-7l6 3.5-6 3.5z"/>
+      </svg>
+
+    </a>
+
+  </div>
+
   <p>SAINT EYEKON — by Angel Kabrera</p>
+  <p>© 2026 SAINT EYEKON</p>
+
 </footer>
 
 <!-- LIGHTBOX -->
@@ -943,23 +1180,6 @@ footer p{
 /*
 ============================================================
 IMAGE PATH STRUCTURE
-
-Images are NOT inside an assets folder.
-
-HOME:
-home/
-
-WORK:
-work/
-
-BIRTHDAYS:
-BIRTHDAYS/
-
-PHOTOCARDS:
-photocards/
-
-ANGEL:
-angel-version/
 ============================================================
 */
 
@@ -1505,15 +1725,6 @@ function clamp(value,min,max){
   return Math.max(min,Math.min(max,value));
 }
 
-function distance(a,b){
-
-  return Math.hypot(
-    a.x-b.x,
-    a.y-b.y
-  );
-
-}
-
 function updateHUD(){
 
   gameScore.textContent=
@@ -2022,8 +2233,6 @@ function drawStarCatcher(){
 
   });
 
-  /* PLAYER */
-
   const x=player.x;
   const y=player.y;
 
@@ -2102,15 +2311,11 @@ function updateCowboyAlien(dt){
   objects.forEach(obj=>{
 
     if(obj.type==="alien"){
-
       obj.y+=obj.speed*dt;
-
     }
 
     if(obj.type==="bullet"){
-
       obj.y-=8*dt;
-
     }
 
   });
@@ -2234,8 +2439,6 @@ function drawAlien(x,y,size){
   ctx.strokeStyle="#fff";
   ctx.lineWidth=2;
 
-  /* HEAD */
-
   ctx.beginPath();
 
   ctx.ellipse(
@@ -2250,8 +2453,6 @@ function drawAlien(x,y,size){
 
   ctx.fill();
   ctx.stroke();
-
-  /* EYES */
 
   ctx.fillStyle="#050505";
 
@@ -2279,8 +2480,6 @@ function drawAlien(x,y,size){
 
   ctx.fill();
 
-  /* HAT */
-
   ctx.fillStyle="#b87935";
 
   ctx.fillRect(
@@ -2296,8 +2495,6 @@ function drawAlien(x,y,size){
     size*.84,
     size*.38
   );
-
-  /* BODY */
 
   ctx.fillStyle="#654321";
 
@@ -2346,8 +2543,6 @@ function drawCowboyAlien(){
     }
 
   });
-
-  /* PLAYER COWBOY */
 
   ctx.save();
 
@@ -2537,8 +2732,6 @@ function drawLightning(x,y,width,height){
 
 function drawThunderRun(){
 
-  /* ROAD / STORM */
-
   ctx.save();
 
   ctx.strokeStyle="rgba(255,255,255,.08)";
@@ -2579,16 +2772,12 @@ function drawThunderRun(){
 
   });
 
-  /* PLAYER */
-
   ctx.save();
 
   ctx.translate(
     player.x,
     player.y
   );
-
-  /* BODY */
 
   ctx.fillStyle="#fff";
 
@@ -2604,8 +2793,6 @@ function drawThunderRun(){
 
   ctx.fill();
 
-  /* HEAD */
-
   ctx.fillStyle="#050505";
 
   ctx.beginPath();
@@ -2620,8 +2807,6 @@ function drawThunderRun(){
 
   ctx.fill();
 
-  /* LIGHT */
-
   ctx.fillStyle="#a8d8ff";
   ctx.shadowColor="#75bfff";
   ctx.shadowBlur=20;
@@ -2632,8 +2817,6 @@ function drawThunderRun(){
     10,
     8
   );
-
-  /* MOTION TRAIL */
 
   ctx.fillStyle="rgba(168,216,255,.35)";
 
@@ -2681,9 +2864,6 @@ document.addEventListener(
 
   }
 );
-
-
-/* TOUCH LEFT */
 
 const touchLeft=
   document.getElementById("touchLeft");
@@ -2743,9 +2923,6 @@ holdControl(
   touchRight,
   "ArrowRight"
 );
-
-
-/* FIRE / ACTION */
 
 touchFire.addEventListener(
   "pointerdown",
