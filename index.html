@@ -92,6 +92,7 @@ img{display:block;width:100%;height:auto}
 
 body.menu-open .menu{transform:translateX(0)}
 body.menu-open .menu-overlay{opacity:1;visibility:visible}
+body.menu-open .menu-button,body.menu-open .theme-button{visibility:hidden;opacity:0;pointer-events:none}
 
 .menu-top{
   display:flex;
@@ -656,6 +657,15 @@ footer p{
   cursor:pointer;
 }
 
+.halloween-cover-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.halloween-cover{position:relative;min-height:0;background:#111;overflow:hidden}
+.halloween-cover img{aspect-ratio:4/5;object-fit:cover}
+.halloween-cover-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:.62rem;letter-spacing:.1em;text-align:center}
+.halloween-gallery-prev,.halloween-gallery-next{position:absolute;top:50%;transform:translateY(-50%);border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:white;font-size:42px;width:48px;height:58px;cursor:pointer;z-index:3}
+.halloween-gallery-prev{left:14px}.halloween-gallery-next{right:14px}
+.halloween-gallery-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:white;font-size:11px;letter-spacing:.12em;z-index:3}
+@media(max-width:760px){.halloween-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.halloween-cover-grid{grid-template-columns:1fr}}
 @media(max-width:760px){
 
   .grid{
@@ -724,6 +734,8 @@ footer p{
 ========================================================== */
 .kreator-trigger{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;font:inherit}
 .kreator-trigger:focus-visible{outline:1px solid currentColor;outline-offset:8px}
+.hero-star.kreator-trigger{font-size:clamp(94px,19vw,190px);min-width:110px;min-height:110px;line-height:.85;display:inline-grid;place-items:center;position:relative;z-index:2;touch-action:manipulation}
+.hero-star.kreator-trigger:hover{transform:scale(1.06)}
 .kreator-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.94);color:#f5f5f5;display:none;overflow:auto;font-family:Arial,sans-serif}
 .kreator-overlay.open{display:block}
 .kreator-shell{min-height:100%;max-width:1500px;margin:auto;padding:22px clamp(14px,3vw,42px) 50px}
@@ -776,10 +788,9 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
     </div>
 
     <button class="menu-link" onclick="showSection('photocards')">PHOTOKARDZ</button>
-    <button class="menu-link" onclick="showSection('magazine')">I-K⭑N MAG ISSUES</button>
+    <button class="menu-link" onclick="showSection('magazine')">I-K⭑N MAG ISZUES</button>
     <button class="menu-link" onclick="showSection('newzpaper')">NEWZPAPER</button>
     <button class="menu-link" onclick="showSection('musik')">MUSIK</button>
-    <button class="menu-link" onclick="showSection('thunderkon')">THUNDERKON</button>
     <button class="menu-link" onclick="showSection('starMafia')">STAR MAFIA ERA</button>
     <button class="menu-link" onclick="showSection('games')">GAMES</button>
     <button class="menu-link" onclick="showSection('angel')">ANGEL'S VERSION</button>
@@ -892,6 +903,10 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
     <h2>HALLOWEEN</h2>
   </div>
   <div id="halloweenGrid"></div>
+  <div class="era-block" id="thunderkonCatalog">
+    <div class="era-heading"><h3>THUNDERKON</h3><span>⭑ CHECK THE WEATHER FOR UPDATES ⭑</span></div>
+    <div id="thunderkonGrid" class="grid"></div>
+  </div>
 </section>
 
 
@@ -999,7 +1014,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 
 
 <section id="magazine" class="site-section section">
-  <div class="section-head"><p class="section-kicker">SAINT EYEKON PUBLICATIONS</p><h2>I-K⭑N MAG ISSUES</h2></div>
+  <div class="section-head"><p class="section-kicker">SAINT EYEKON PUBLICATIONS</p><h2>I-K⭑N MAG ISZUES</h2></div>
   <div id="magazineGrid" class="grid"></div>
   <p class="k-help" style="text-align:center;margin-top:28px">THE SAINT EYEKON MAGAZINE ARCHIVE</p>
 </section>
@@ -1010,11 +1025,6 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 <section id="musik" class="site-section section">
   <div class="section-head"><p class="section-kicker">SOUNDTRACK / ROTATION</p><h2>MUSIK</h2></div>
   <div id="musikGrid" class="grid"></div>
-</section>
-<section id="thunderkon" class="site-section section">
-  <div class="section-head"><p class="section-kicker">CURRENT ERA / THUNDER SZN</p><h2>THUNDERKON</h2></div>
-  <div class="section-head"><p class="section-kicker">⭑ CHECK THE WEATHER FOR UPDATES ⭑</p></div>
-  <div id="thunderkonGrid" class="grid"></div>
 </section>
 
 </main>
@@ -1096,7 +1106,10 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 
 <div class="lightbox" id="lightbox">
   <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <button class="halloween-gallery-prev" id="halloweenGalleryPrev" aria-label="Previous image" onclick="stepHalloweenGallery(-1)">‹</button>
   <img id="lightboxImg" alt="">
+  <button class="halloween-gallery-next" id="halloweenGalleryNext" aria-label="Next image" onclick="stepHalloweenGallery(1)">›</button>
+  <div class="halloween-gallery-label" id="halloweenGalleryLabel"></div>
 </div>
 
 
@@ -1109,6 +1122,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
         <button class="k-btn ghost" onclick="kreatorUndo()">UNDO</button>
         <button class="k-btn ghost" onclick="kreatorRedo()">REDO</button>
         <button class="k-btn ghost" onclick="kreatorPreview()">PREVIEW</button>
+        <button class="k-btn ghost" onclick="kOpenLiveEditor()">OPEN LIVE EDITOR ↗</button>
         <button class="k-btn" onclick="kreatorSave()">SAVE DRAFT</button>
         <button class="k-btn" onclick="kreatorPublish()">PUBLISH</button>
         <button class="k-btn danger" onclick="closeKreator()">CLOSE ×</button>
@@ -1169,7 +1183,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
         </section>
         <section class="k-panel" data-k-panel="games"><h1 class="k-title">GAMES EDITOR</h1><p class="k-subtitle">Manage presentation and text for the three original games without replacing their gameplay systems.</p><div class="k-card"><h3>GAME SETTINGS</h3><div class="k-grid"><label class="k-field">GAME<select id="kGameSelect"><option value="star">STAR CATCHER</option><option value="cowboy">COWBOY ALIEN</option><option value="thunder">THUNDER RUN</option></select></label><label class="k-field">DISPLAY TITLE<input id="kGameTitle" type="text"></label><label class="k-field">DESCRIPTION<input id="kGameDescription" type="text"></label><label class="k-field">BUTTON LABEL<input id="kGameButton" type="text" value="PLAY"></label></div><button class="k-btn" onclick="kApplyGame()">APPLY GAME TEXT</button></div></section>
         <section class="k-panel" data-k-panel="magazines"><h1 class="k-title">MAGAZINE STUDIO</h1><p class="k-subtitle">Create I-K⭑N MAG issues and launch an in-site reader. Upload/record issue metadata here; full PDF/flipbook publishing needs a mapped database record.</p><div class="k-card"><h3>NEW ISSUE</h3><div class="k-grid"><label class="k-field">ISSUE TITLE<input id="kMagTitle" type="text" placeholder="VOLUME 01"></label><label class="k-field">VOLUME / NUMBER<input id="kMagVolume" type="text" placeholder="VOL. 01"></label><label class="k-field">DATE<input id="kMagDate" type="date"></label><label class="k-field">COVER IMAGE URL<input id="kMagCover" type="url" placeholder="https://..."></label><label class="k-field">ISSUE PDF URL<input id="kMagPdf" type="url" placeholder="Public PDF URL"></label></div><label class="k-field">ISSUE DESCRIPTION<textarea id="kMagDescription"></textarea></label><button class="k-btn" onclick="kAddMagazine()">ADD ISSUE TO DRAFT</button></div><div id="kMagazineDraftList" class="k-list"></div></section>
-        <section class="k-panel" data-k-panel="content"><h1 class="k-title">CONTENT / ARCHIVE</h1><p class="k-subtitle">Manage new archive entries for NEWZPAPER, MUSIK and THUNDERKON.</p><div class="k-card"><div class="k-grid"><label class="k-field">DESTINATION<select id="kContentType"><option value="newzpaper">NEWZPAPER</option><option value="musik">MUSIK</option><option value="thunderkon">THUNDERKON</option></select></label><label class="k-field">TITLE<input id="kContentTitle" type="text"></label></div><label class="k-field">DESCRIPTION / LINK<textarea id="kContentDescription"></textarea></label><label class="k-field">IMAGE URL<input id="kContentImage" type="url"></label><button class="k-btn" onclick="kAddContent()">ADD TO DRAFT</button></div><div id="kContentDraftList" class="k-list"></div></section>
+        <section class="k-panel" data-k-panel="content"><h1 class="k-title">CONTENT / ARCHIVE</h1><p class="k-subtitle">Manage new archive entries for NEWZPAPER, MUSIK and THUNDERKON.</p><div class="k-card"><div class="k-grid"><label class="k-field">DESTINATION<select id="kContentType"><option value="newzpaper">NEWZPAPER</option><option value="musik">MUSIK</option><option value="thunderkon">THUNDERKON / HALLOWEEN CATALOG</option></select></label><label class="k-field">TITLE<input id="kContentTitle" type="text"></label></div><label class="k-field">DESCRIPTION / LINK<textarea id="kContentDescription"></textarea></label><label class="k-field">IMAGE URL<input id="kContentImage" type="url"></label><button class="k-btn" onclick="kAddContent()">ADD TO DRAFT</button></div><div id="kContentDraftList" class="k-list"></div></section>
         <section class="k-panel" data-k-panel="history"><h1 class="k-title">HISTORY</h1><p class="k-subtitle">Undo, redo and inspect saved local draft snapshots.</p><div class="k-card"><div class="k-row"><button class="k-btn ghost" onclick="kreatorUndo()">UNDO</button><button class="k-btn ghost" onclick="kreatorRedo()">REDO</button><button class="k-btn ghost" onclick="kExportDraft()">EXPORT JSON</button></div><div id="kHistoryList" class="k-list" style="margin-top:16px"></div></div></section>
       </div>
     </div>
@@ -1448,33 +1462,21 @@ function renderAll(){
 
   Object.entries(DATA.halloween)
     .forEach(([name,data])=>{
-
-      const block=
-        document.createElement("div");
-
-      block.className="era-block";
-
-      block.innerHTML=`
-        <div class="era-heading">
-          <h3>${name}</h3>
-          <span>${data.slogan}</span>
-        </div>
-      `;
-
-      const grid=
-        document.createElement("div");
-
-      grid.className="grid";
-
-      data.files.forEach(file=>{
-        grid.appendChild(
-          makeCard(data.folder+file)
-        );
-      });
-
+      const block=document.createElement("div");
+      block.className="era-block halloween-era";
+      block.innerHTML=`<div class="era-heading"><h3>${name}</h3><span>${data.slogan}</span></div>`;
+      const grid=document.createElement("div");
+      grid.className="grid halloween-cover-grid";
+      const cover=makeCard(data.folder+data.files[0],name);
+      cover.classList.add("halloween-cover");
+      const caption=document.createElement("div");
+      caption.className="halloween-cover-caption";
+      caption.textContent=name+" · OPEN ARCHIVE";
+      cover.appendChild(caption);
+      cover.onclick=()=>openHalloweenGallery(data.folder,data.files,name);
+      grid.appendChild(cover);
       block.appendChild(grid);
       halloweenGrid.appendChild(block);
-
     });
 
   renderGrid(
@@ -1542,26 +1544,17 @@ function toggleSub(button){
 }
 
 function showSection(id){
-
-  document
-    .querySelectorAll(".site-section")
-    .forEach(section=>{
-      section.classList.remove("active");
-    });
-
   const target=document.getElementById(id);
-
-  if(target){
-    target.classList.add("active");
-  }
-
-  closeMenu();
-
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
+  if(!target){console.warn('Saint Eyekon section not found:',id);return false;}
+  document.querySelectorAll("main>.site-section").forEach(section=>{
+    section.classList.remove("active");
+    section.style.display="none";
   });
-
+  target.classList.add("active");
+  target.style.display="block";
+  closeMenu();
+  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"smooth"}));
+  return true;
 }
 
 /* AUTO LIGHT / NIGHT */
@@ -1625,9 +1618,41 @@ media.addEventListener?.(
   }
 );
 
+/* HALLOWEEN COVER -> AUTOMATIC FULL GALLERY */
+let halloweenGalleryItems=[];
+let halloweenGalleryIndex=0;
+let halloweenGalleryName='';
+function openHalloweenGallery(folder,files,name){
+  halloweenGalleryItems=files.map(file=>folder+file);
+  halloweenGalleryIndex=0;
+  halloweenGalleryName=name||'HALLOWEEN';
+  renderHalloweenGallery();
+  document.getElementById('lightbox').classList.add('open');
+}
+function renderHalloweenGallery(){
+  if(!halloweenGalleryItems.length)return;
+  const src=halloweenGalleryItems[halloweenGalleryIndex];
+  const img=document.getElementById('lightboxImg');
+  img.src=src;img.alt=halloweenGalleryName;
+  const label=document.getElementById('halloweenGalleryLabel');
+  if(label)label.textContent=halloweenGalleryName+' · '+String(halloweenGalleryIndex+1).padStart(2,'0')+' / '+String(halloweenGalleryItems.length).padStart(2,'0');
+  const prev=document.getElementById('halloweenGalleryPrev'),next=document.getElementById('halloweenGalleryNext');
+  if(prev)prev.style.display=halloweenGalleryItems.length>1?'block':'none';
+  if(next)next.style.display=halloweenGalleryItems.length>1?'block':'none';
+}
+function stepHalloweenGallery(direction){
+  if(!halloweenGalleryItems.length)return;
+  halloweenGalleryIndex=(halloweenGalleryIndex+direction+halloweenGalleryItems.length)%halloweenGalleryItems.length;
+  renderHalloweenGallery();
+}
+
 /* LIGHTBOX */
 
 function openLightbox(src,alt){
+  halloweenGalleryItems=[];
+  const label=document.getElementById('halloweenGalleryLabel');if(label)label.textContent='';
+  document.getElementById('halloweenGalleryPrev').style.display='none';
+  document.getElementById('halloweenGalleryNext').style.display='none';
 
   const lightbox=
     document.getElementById("lightbox");
@@ -3155,7 +3180,7 @@ let kState = JSON.parse(localStorage.getItem('se-kreator-draft')||'null') || str
 let kUndoStack=[], kRedoStack=[], kSelected=null, kSelecting=false, kReaderIndex=0, kReaderItems=[];
 const kOverlay=document.getElementById('kreatorOverlay');
 function kStatus(id,msg,type=''){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='k-status '+type;}}
-function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';kRenderDrafts();kRenderSections();if(seAdminUser)kShowWorkspace();}
+async function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';kRenderDrafts();kRenderSections();if(!seAdminUser&&seSupabase){try{const {data}=await seSupabase.auth.getSession();seAdminUser=data.session?.user||null;}catch(error){console.warn('Could not restore KREATOR session',error);}}if(seAdminUser)kShowWorkspace();}
 function closeKreator(){kOverlay.classList.remove('open');kOverlay.setAttribute('aria-hidden','true');document.body.style.overflow='';kToggleSelect(false);}
 function kSnapshot(){kUndoStack.push(JSON.stringify(kState));if(kUndoStack.length>60)kUndoStack.shift();kRedoStack=[];kRenderHistory();}
 function kreatorUndo(){if(!kUndoStack.length)return;kRedoStack.push(JSON.stringify(kState));kState=JSON.parse(kUndoStack.pop());kApplySavedStyles();kPersistDraft();kRenderDrafts();kRenderSections();kRenderHistory();}
@@ -3186,7 +3211,7 @@ function kApplySavedStyles(){Object.values(kState.styles||{}).forEach(item=>{if(
 function kApplyGlobal(){kSnapshot();const r=document.documentElement.style;r.setProperty('--bg',document.getElementById('kBg').value);r.setProperty('--fg',document.getElementById('kFg').value);r.setProperty('--muted',document.getElementById('kMuted').value);r.setProperty('--panel',document.getElementById('kPanel').value);kState.global={bg:document.getElementById('kBg').value,fg:document.getElementById('kFg').value,muted:document.getElementById('kMuted').value,panel:document.getElementById('kPanel').value};kPersistDraft();}
 function kResetGlobal(){kSnapshot();['--bg','--fg','--muted','--panel'].forEach(x=>document.documentElement.style.removeProperty(x));delete kState.global;kPersistDraft();}
 function kApplyTypography(global){kSnapshot();const style={fontFamily:document.getElementById('kFont').value,fontWeight:document.getElementById('kWeight').value,fontSize:document.getElementById('kTypeSize').value+'px',lineHeight:document.getElementById('kLineHeight').value,textAlign:document.getElementById('kAlign').value,textTransform:document.getElementById('kTransform').value};if(global){Object.assign(document.body.style,style);kState.globalTypography=style;}else if(kSelected){Object.assign(kSelected.style,style);kSaveElementStyle(kSelected);}else{alert('Select an element first, or choose APPLY GLOBALLY.');return;}kPersistDraft();}
-function kApplyThemes(){kSnapshot();['Light','Dark'].forEach(mode=>{const key=mode.toLowerCase(),prefix='k'+mode;kState.themes[key]={bg:document.getElementById(prefix+'Bg').value,fg:document.getElementById(prefix+'Fg').value,muted:document.getElementById(prefix+'Muted').value,panel:document.getElementById(prefix+'Panel').value};});kPersistDraft();applyTheme(theme);alert('Light and Dark palettes saved in your local draft.');}
+function kApplyThemes(){kSnapshot();['Light','Dark'].forEach(mode=>{const key=mode.toLowerCase(),prefix='k'+mode;kState.themes[key]={bg:document.getElementById(prefix+'Bg').value,fg:document.getElementById(prefix+'Fg').value,muted:document.getElementById(prefix+'Muted').value,panel:document.getElementById(prefix+'Panel').value};});kPersistDraft();applyTheme(theme);alert('Light and Dark palettes saved in your local draft and applied to the active theme.');}
 function kRenderSections(){const el=document.getElementById('kSectionList');if(!el)return;el.innerHTML='';document.querySelectorAll('main>.site-section').forEach((sec,i)=>{const row=document.createElement('div');row.className='k-row';row.style.cssText='justify-content:space-between;border-bottom:1px solid #333;padding:9px 0';const label=document.createElement('span');label.textContent=sec.id.toUpperCase();label.style.cssText='font:11px Arial;color:#ddd';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=kState.sections[sec.id]?.visible!==false;toggle.onchange=()=>{kSnapshot();kState.sections[sec.id]={...(kState.sections[sec.id]||{}),visible:toggle.checked};sec.dataset.kHidden=toggle.checked?'false':'true';sec.style.display=toggle.checked?'':'none';kPersistDraft();};row.append(label,toggle);el.appendChild(row);});}
 async function kUploadImage(){const file=document.getElementById('kImageFile').files[0];if(!file)return kStatus('kImageStatus','Choose an image first.','warn');if(!seSupabase||!seAdminUser)return kStatus('kImageStatus','Sign in to THE KREATOR first.','warn');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return kStatus('kImageStatus','Only JPG, PNG and WEBP are accepted.','warn');if(file.size>20*1024*1024)return kStatus('kImageStatus','Image exceeds the 20 MB bucket limit.','warn');const safe=file.name.replace(/[^a-z0-9._-]/gi,'-');const path='kreator/'+Date.now()+'-'+safe;kStatus('kImageStatus','Uploading image…');const {error}=await seSupabase.storage.from('site-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)return kStatus('kImageStatus',error.message,'warn');const {data}=seSupabase.storage.from('site-images').getPublicUrl(path);if(kSelected?.tagName==='IMG'){kSnapshot();kSelected.src=data.publicUrl;kSelected.alt=document.getElementById('kImageAlt').value||file.name;kSaveElementStyle(kSelected);}kStatus('kImageStatus','Uploaded successfully: '+data.publicUrl,'good');}
 function kApplyImageSettings(){if(!kSelected||kSelected.tagName!=='IMG')return alert('Select an image element first.');kSnapshot();kSelected.style.width=document.getElementById('kImageWidth').value||'';kSelected.style.height=document.getElementById('kImageHeight').value||'';kSelected.style.objectFit=document.getElementById('kObjectFit').value;kSelected.style.boxShadow='inset 0 0 0 9999px '+document.getElementById('kOverlayColor').value+Math.round(Number(document.getElementById('kOverlayOpacity').value)*2.55).toString(16).padStart(2,'0');kSaveElementStyle(kSelected);}
@@ -3206,9 +3231,37 @@ function kExportDraft(){const blob=new Blob([JSON.stringify(kState,null,2)],{typ
 /* Apply saved theme palettes without changing the original AUTO/NIGHT/LIGHT cycle. */
 const kOriginalApplyTheme=applyTheme;
 applyTheme=function(mode){kOriginalApplyTheme(mode);const palette=kState.themes?.[mode==='auto'?(media.matches?'dark':'light'):mode];if(palette){const r=document.documentElement.style;r.setProperty('--bg',palette.bg);r.setProperty('--fg',palette.fg);r.setProperty('--muted',palette.muted);r.setProperty('--panel',palette.panel);}};
+function kApplyLiveEdits(){
+  try{const edits=JSON.parse(localStorage.getItem('se-kreator-live-edits')||'[]');edits.forEach(item=>{if(!item.selector||!item.selector.startsWith('#'))return;const el=document.querySelector(item.selector);if(!el)return;if(item.html!==undefined)el.innerHTML=item.html;if(item.style)el.setAttribute('style',item.style);if(item.src&&el.tagName==='IMG')el.src=item.src;});}catch(e){console.warn('Could not restore live editor draft',e);}
+}
+
 /* Restore draft styling and content after the original sections are rendered. */
-setTimeout(()=>{if(kState.global){const r=document.documentElement.style;Object.entries(kState.global).forEach(([k,v])=>r.setProperty('--'+k,v));}applyTheme(theme);kApplySavedStyles();kRenderDrafts();kRenderSections();kRenderHistory();},0);
+setTimeout(()=>{if(kState.global){const r=document.documentElement.style;Object.entries(kState.global).forEach(([k,v])=>r.setProperty('--'+k,v));}applyTheme(theme);kApplySavedStyles();kApplyLiveEdits();kRenderDrafts();kRenderSections();kRenderHistory();},0);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKReader();if(kOverlay.classList.contains('open'))closeKreator();}});
+
+/* LIVE EDITOR WINDOW: separate workspace + synchronized page copy.
+   Changes are kept as local drafts; publication remains a separate, explicit step. */
+function kOpenLiveEditor(){
+  const w=window.open('','SE_KREATOR_LIVE_EDITOR','width=1500,height=950,resizable=yes,scrollbars=yes');
+  if(!w){alert('Your browser blocked the editor window. Allow pop-ups for sainteyekon.com and try again.');return;}
+  const pageURL=location.href.split('#')[0];
+  w.document.open();
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THE KREATOR — LIVE EDITOR</title><style>
+  *{box-sizing:border-box}body{margin:0;background:#090909;color:#f5f5f5;font:13px Arial,sans-serif}.bar{height:auto;min-height:58px;padding:10px 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #444;background:#090909;position:sticky;top:0;z-index:5}.brand{font-weight:800;letter-spacing:.14em;margin-right:auto}.btn{background:#f5f5f5;color:#090909;border:1px solid #eee;padding:9px 12px;font-size:10px;font-weight:bold;letter-spacing:.08em;cursor:pointer}.btn.ghost{background:transparent;color:#fff}.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;height:calc(100vh - 62px)}.preview{width:100%;height:100%;border:0;background:white}.tools{padding:15px;overflow:auto;border-left:1px solid #444;background:#111}.tools h2{font-size:17px;margin:0 0 10px}.tools p{font-size:11px;line-height:1.5;color:#aaa}.tools label{display:block;font-size:10px;color:#aaa;margin:13px 0}.tools input,.tools textarea,.tools select{display:block;width:100%;margin-top:6px;padding:9px;background:#080808;color:white;border:1px solid #444}.tools textarea{min-height:80px}.hint{padding:9px;border:1px solid #444;color:#bbb;font-size:11px;line-height:1.5;margin-bottom:12px}.selected{outline:2px solid #e4bb63!important;outline-offset:2px;cursor:crosshair!important}@media(max-width:800px){.layout{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}.tools{border-left:0;border-top:1px solid #444}.preview{height:60vh}}
+  </style></head><body><header class="bar"><div class="brand">THE KREATOR / LIVE CANVAS</div><button class="btn" id="select">SELECT ELEMENT</button><button class="btn ghost" id="edit">EDIT TEXT</button><button class="btn ghost" id="move">MOVE ELEMENT</button><button class="btn ghost" id="save">SAVE DRAFT</button><button class="btn ghost" onclick="window.close()">CLOSE</button></header><div class="layout"><iframe class="preview" id="preview" src="${pageURL.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></iframe><aside class="tools"><h2>ELEMENT STUDIO</h2><div class="hint" id="hint">Select an element inside the page preview. You can then edit text, colors, size and position.</div><label>TEXT / CONTENT<textarea id="text"></textarea></label><label>TEXT COLOR<input type="color" id="color" value="#080808"></label><label>BACKGROUND<input type="color" id="bg" value="#ffffff"></label><label>FONT SIZE (PX)<input type="number" id="size" min="6" max="240" value="16"></label><label>WIDTH<input id="width" placeholder="auto / 100% / 500px"></label><label>HEIGHT<input id="height" placeholder="auto / 500px"></label><label>HORIZONTAL POSITION (PX)<input type="number" id="x" value="0"></label><label>VERTICAL POSITION (PX)<input type="number" id="y" value="0"></label><label>REPLACE IMAGE<input type="file" id="image" accept="image/jpeg,image/png,image/webp"></label><button class="btn" id="apply">APPLY LIVE CHANGES</button><button class="btn ghost" id="export">EXPORT EDIT LOG</button><p>Live canvas is a working copy. SAVE DRAFT stores the editor log in this browser. PUBLISH is not enabled until the permanent content schema is connected.</p></aside></div><script>
+  const frame=document.getElementById('preview');let selected=null,selecting=false,moving=false;const edits=[];
+  function say(t){document.getElementById('hint').textContent=t}
+  function getPath(el){if(el.id)return '#'+CSS.escape(el.id);let a=[],n=el;while(n&&n!==frame.contentDocument.body){let i=1,p=n;while((p=p.previousElementSibling))if(p.tagName===n.tagName)i++;a.unshift(n.tagName.toLowerCase()+':nth-of-type('+i+')');n=n.parentElement;}return 'body>'+a.join('>')}
+  function selectMode(){selecting=!selecting;moving=false;say(selecting?'Tap an element in the preview to select it.':'Selection mode off.')}
+  function bind(){const d=frame.contentDocument;if(!d)return;if(!d.getElementById('se-live-editor-style')){const st=d.createElement('style');st.id='se-live-editor-style';st.textContent='.se-live-selected{outline:2px solid #e4bb63!important;outline-offset:2px!important;cursor:crosshair!important}';d.head.appendChild(st);}d.addEventListener('click',e=>{if(!selecting&&!moving)return;e.preventDefault();e.stopPropagation();if(selected)selected.classList.remove('se-live-selected');selected=e.target.closest('h1,h2,h3,h4,p,span,a,button,img,article,section,div,footer,header');if(!selected)return;selected.classList.add('se-live-selected');document.getElementById('text').value=selected.tagName==='IMG'?'':selected.innerText;const cs=frame.contentWindow.getComputedStyle(selected);document.getElementById('size').value=parseFloat(cs.fontSize)||16;document.getElementById('width').value=selected.style.width||'';document.getElementById('height').value=selected.style.height||'';document.getElementById('x').value=parseFloat(selected.dataset.seX||0);document.getElementById('y').value=parseFloat(selected.dataset.seY||0);say('Selected '+selected.tagName.toLowerCase()+(selected.id?' #'+selected.id:'')+'. Use the controls and Apply.');selecting=false;moving=false;},true);}
+  frame.addEventListener('load',()=>{try{bind();}catch(e){say('Preview loaded.');}});
+  document.getElementById('select').onclick=selectMode;document.getElementById('edit').onclick=()=>{if(!selected)return say('Select an element first.');selected.contentEditable='true';selected.focus();say('Text is editable directly in the preview. Click Apply to save the change.');};document.getElementById('move').onclick=()=>{if(!selected)return say('Select an element first.');moving=true;selecting=true;say('Tap the new target position or use X/Y controls.');};
+  document.getElementById('apply').onclick=()=>{if(!selected)return say('Select an element first.');if(!selected.id)selected.id='se-live-'+Date.now()+'-'+edits.length;const v=id=>document.getElementById(id).value;if(selected.tagName!=='IMG'&&v('text')!==selected.innerText)selected.innerText=v('text');selected.style.color=v('color');selected.style.backgroundColor=v('bg');selected.style.fontSize=v('size')+'px';selected.style.width=v('width');selected.style.height=v('height');selected.style.position='relative';selected.style.left=v('x')+'px';selected.style.top=v('y')+'px';selected.dataset.seX=v('x');selected.dataset.seY=v('y');const file=document.getElementById('image').files[0];const record=()=>{edits.push({selector:getPath(selected),html:selected.innerHTML,style:selected.getAttribute('style'),src:selected.tagName==='IMG'?selected.src:null});say('Applied to the live preview. Save draft to keep this edit log.');};if(file&&selected.tagName==='IMG'){if(file.size>2*1024*1024)return say('For this local draft uploader, choose an image under 2 MB.');const reader=new FileReader();reader.onload=()=>{selected.src=reader.result;record()};reader.readAsDataURL(file);}else record();};
+  document.getElementById('save').onclick=()=>{localStorage.setItem('se-kreator-live-edits',JSON.stringify(edits));say('Draft edit log saved in this browser.');};document.getElementById('export').onclick=()=>{const b=new Blob([JSON.stringify(edits,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='saint-eyekon-live-edits.json';a.click();URL.revokeObjectURL(a.href);};
+  <\/script></body></html>`);
+  w.document.close();
+}
+
 
 </script>
 
