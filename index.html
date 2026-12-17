@@ -3250,6 +3250,8 @@ async function kSaveCloudDraft(){
     const {error:magError}=await seSupabase.from('magazines').upsert(rows,{onConflict:'id'});
     if(magError)throw new Error('Magazine sync failed: '+magError.message);
   }
+  const gameRows=Object.entries(kState.games||{}).map(([game_slug,settings])=>({game_slug,settings,updated_at:new Date().toISOString()}));
+  if(gameRows.length){const {error:gameError}=await seSupabase.from('game_settings').upsert(gameRows,{onConflict:'game_slug'});if(gameError)throw new Error('Game settings sync failed: '+gameError.message);}
   kState.content=(kState.content||[]).map((item,i)=>({...item,id:item.id||crypto.randomUUID(),position:i}));
   if(kState.content.length){
     const rows=kState.content.map((item,i)=>({id:item.id,section_slug:item.type==='thunderkon'?'halloween':item.type,content_type:item.type,content:{title:item.title,description:item.description,image:item.image},position:i,visible:item.published===true}));
