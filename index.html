@@ -659,13 +659,17 @@ footer p{
 
 .halloween-cover-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .halloween-cover{position:relative;min-height:0;background:#111;overflow:hidden}
+.thunderkon-cover-placeholder{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:18px;text-align:center;background:radial-gradient(ellipse at center,rgba(120,120,120,.22),transparent 65%),#090909;color:#fff}
+.thunderkon-cover-placeholder span{font-size:clamp(2.6rem,7vw,5rem);line-height:1}
+.thunderkon-cover-placeholder strong{font-size:clamp(.8rem,2vw,1.2rem);letter-spacing:.16em}
+.thunderkon-cover-placeholder small{font-size:.52rem;letter-spacing:.1em;color:#bbb}
 .halloween-cover img{aspect-ratio:4/5;object-fit:cover}
 .halloween-cover-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:.62rem;letter-spacing:.1em;text-align:center}
 .halloween-gallery-prev,.halloween-gallery-next{position:absolute;top:50%;transform:translateY(-50%);border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:white;font-size:42px;width:48px;height:58px;cursor:pointer;z-index:3}
 .halloween-gallery-prev{left:14px}.halloween-gallery-next{right:14px}
 .halloween-gallery-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:white;font-size:11px;letter-spacing:.12em;z-index:3}
 @media(max-width:760px){.halloween-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.halloween-cover-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.halloween-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
 
   .grid{
@@ -3180,20 +3184,27 @@ function renderThunderkonCover(){
   const existing=grid.querySelector('[data-halloween-era="THUNDERKON"]');
   if(existing)existing.remove();
   const entries=(kState.content||[]).filter(item=>item.type==="thunderkon"&&item.image);
-  if(!entries.length)return;
   const cover=document.createElement("article");
-  cover.className="card halloween-cover";
+  cover.className="card halloween-cover thunderkon-cover";
   cover.dataset.halloweenEra="THUNDERKON";
-  const img=document.createElement("img");
-  img.src=entries[0].image;
-  img.alt="THUNDERKON";
-  img.loading="lazy";
-  cover.appendChild(img);
+  if(entries.length){
+    const img=document.createElement("img");
+    img.src=entries[0].image;
+    img.alt="THUNDERKON";
+    img.loading="lazy";
+    cover.appendChild(img);
+    cover.onclick=()=>openHalloweenGallerySources(entries.map(item=>item.image),"THUNDERKON");
+  }else{
+    const placeholder=document.createElement("div");
+    placeholder.className="thunderkon-cover-placeholder";
+    placeholder.innerHTML="<span>⚡</span><strong>THUNDERKON</strong><small>⭑ CHECK THE WEATHER FOR UPDATES ⭑</small>";
+    cover.appendChild(placeholder);
+    cover.setAttribute("aria-label","THUNDERKON archive cover; add images in THE KREATOR to activate the gallery");
+  }
   const caption=document.createElement("div");
   caption.className="halloween-cover-caption";
-  caption.textContent="THUNDERKON · OPEN ARCHIVE";
+  caption.textContent="THUNDERKON · "+(entries.length?"OPEN ARCHIVE":"ARCHIVE");
   cover.appendChild(caption);
-  cover.onclick=()=>openHalloweenGallerySources(entries.map(item=>item.image),"THUNDERKON");
   grid.appendChild(cover);
 }
 renderThunderkonCover();
