@@ -1474,18 +1474,19 @@ function renderAll(){
   halloweenCovers.className="grid halloween-cover-grid";
 
   Object.entries(DATA.halloween).forEach(([name,data])=>{
+    const displayName=data.title||name;
     let cover;
     if(data.files&&data.files.length){
-      cover=makeCard(data.cover||data.folder+data.files[0],name);
-      cover.onclick=()=>openHalloweenGallerySources(data.files.map(file=>/^https?:\/\//i.test(file)?file:data.folder+file),name);
+      cover=makeCard(data.cover||data.folder+data.files[0],displayName);
+      cover.onclick=()=>openHalloweenGallerySources(data.files.map(file=>/^https?:\/\//i.test(file)?file:data.folder+file),displayName);
     }else{
       cover=document.createElement("article");cover.className="card";
       cover.innerHTML='<div class="thunderkon-cover-placeholder"><span>⚡</span><strong></strong><small></small></div>';
-      cover.querySelector("strong").textContent=name;cover.querySelector("small").textContent=data.slogan||"⭑ THUNDERS UPCOMING ⭑";
+      cover.querySelector("strong").textContent=displayName;cover.querySelector("small").textContent=data.slogan||"⭑ THUNDERS UPCOMING ⭑";
     }
-    cover.classList.add("halloween-cover");
+    cover.classList.add("halloween-cover");cover.dataset.halloweenEra=name;
     const caption=document.createElement("div");caption.className="halloween-cover-caption";
-    caption.textContent=name+(data.slogan?" · "+data.slogan:"")+" · OPEN ARCHIVE";cover.appendChild(caption);
+    caption.textContent=displayName+(data.slogan?" · "+data.slogan:"")+" · OPEN ARCHIVE";cover.appendChild(caption);
     halloweenCovers.appendChild(cover);
   });
 
