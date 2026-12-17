@@ -903,10 +903,6 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
     <h2>HALLOWEEN</h2>
   </div>
   <div id="halloweenGrid"></div>
-  <div class="era-block" id="thunderkonCatalog">
-    <div class="era-heading"><h3>THUNDERKON</h3><span>⭑ CHECK THE WEATHER FOR UPDATES ⭑</span></div>
-    <div id="thunderkonGrid" class="grid"></div>
-  </div>
 </section>
 
 
@@ -1455,29 +1451,23 @@ function renderGrid(id,folder,files,label=""){
 
 function renderAll(){
 
-  const halloweenGrid=
-    document.getElementById("halloweenGrid");
-
+  const halloweenGrid=document.getElementById("halloweenGrid");
   halloweenGrid.innerHTML="";
+  const halloweenCovers=document.createElement("div");
+  halloweenCovers.className="grid halloween-cover-grid";
 
-  Object.entries(DATA.halloween)
-    .forEach(([name,data])=>{
-      const block=document.createElement("div");
-      block.className="era-block halloween-era";
-      block.innerHTML=`<div class="era-heading"><h3>${name}</h3><span>${data.slogan}</span></div>`;
-      const grid=document.createElement("div");
-      grid.className="grid halloween-cover-grid";
-      const cover=makeCard(data.folder+data.files[0],name);
-      cover.classList.add("halloween-cover");
-      const caption=document.createElement("div");
-      caption.className="halloween-cover-caption";
-      caption.textContent=name+" · OPEN ARCHIVE";
-      cover.appendChild(caption);
-      cover.onclick=()=>openHalloweenGallery(data.folder,data.files,name);
-      grid.appendChild(cover);
-      block.appendChild(grid);
-      halloweenGrid.appendChild(block);
-    });
+  Object.entries(DATA.halloween).forEach(([name,data])=>{
+    const cover=makeCard(data.folder+data.files[0],name);
+    cover.classList.add("halloween-cover");
+    const caption=document.createElement("div");
+    caption.className="halloween-cover-caption";
+    caption.textContent=name+" · OPEN ARCHIVE";
+    cover.appendChild(caption);
+    cover.onclick=()=>openHalloweenGallery(data.folder,data.files,name);
+    halloweenCovers.appendChild(cover);
+  });
+
+  halloweenGrid.appendChild(halloweenCovers);
 
   renderGrid(
     "swordGrid",
@@ -1639,6 +1629,13 @@ function renderHalloweenGallery(){
   const prev=document.getElementById('halloweenGalleryPrev'),next=document.getElementById('halloweenGalleryNext');
   if(prev)prev.style.display=halloweenGalleryItems.length>1?'block':'none';
   if(next)next.style.display=halloweenGalleryItems.length>1?'block':'none';
+}
+function openHalloweenGallerySources(sources,name){
+  halloweenGalleryItems=(sources||[]).filter(Boolean);
+  halloweenGalleryIndex=0;
+  halloweenGalleryName=name||"THUNDERKON";
+  renderHalloweenGallery();
+  if(halloweenGalleryItems.length)document.getElementById("lightbox").classList.add("open");
 }
 function stepHalloweenGallery(direction){
   if(!halloweenGalleryItems.length)return;
@@ -3177,6 +3174,29 @@ try {
 
 const K_DEFAULT = {version:1,styles:{},sections:{},magazines:[],content:[],games:{},themes:{light:{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'},dark:{bg:'#090909',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#090909'}},updatedAt:null};
 let kState = JSON.parse(localStorage.getItem('se-kreator-draft')||'null') || structuredClone(K_DEFAULT);
+function renderThunderkonCover(){
+  const grid=document.querySelector("#halloweenGrid .halloween-cover-grid");
+  if(!grid)return;
+  const existing=grid.querySelector('[data-halloween-era="THUNDERKON"]');
+  if(existing)existing.remove();
+  const entries=(kState.content||[]).filter(item=>item.type==="thunderkon"&&item.image);
+  if(!entries.length)return;
+  const cover=document.createElement("article");
+  cover.className="card halloween-cover";
+  cover.dataset.halloweenEra="THUNDERKON";
+  const img=document.createElement("img");
+  img.src=entries[0].image;
+  img.alt="THUNDERKON";
+  img.loading="lazy";
+  cover.appendChild(img);
+  const caption=document.createElement("div");
+  caption.className="halloween-cover-caption";
+  caption.textContent="THUNDERKON · OPEN ARCHIVE";
+  cover.appendChild(caption);
+  cover.onclick=()=>openHalloweenGallerySources(entries.map(item=>item.image),"THUNDERKON");
+  grid.appendChild(cover);
+}
+renderThunderkonCover();
 let kUndoStack=[], kRedoStack=[], kSelected=null, kSelecting=false, kReaderIndex=0, kReaderItems=[];
 const kOverlay=document.getElementById('kreatorOverlay');
 function kStatus(id,msg,type=''){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='k-status '+type;}}
@@ -3220,7 +3240,9 @@ document.getElementById('kGameSelect').addEventListener('change',()=>{const id=d
 function kAddMagazine(){const item={title:document.getElementById('kMagTitle').value.trim()||'UNTITLED ISSUE',volume:document.getElementById('kMagVolume').value,date:document.getElementById('kMagDate').value,cover:document.getElementById('kMagCover').value,pdf:document.getElementById('kMagPdf').value,description:document.getElementById('kMagDescription').value};kSnapshot();kState.magazines.push(item);kPersistDraft();kRenderDrafts();}
 function kAddContent(){const item={type:document.getElementById('kContentType').value,title:document.getElementById('kContentTitle').value.trim()||'UNTITLED',description:document.getElementById('kContentDescription').value,image:document.getElementById('kContentImage').value};kSnapshot();kState.content.push(item);kPersistDraft();kRenderDrafts();}
 function kRenderDrafts(){const mg=document.getElementById('kMagazineDraftList'),cg=document.getElementById('kContentDraftList');if(mg){mg.innerHTML='';(kState.magazines||[]).forEach((m,i)=>{const b=document.createElement('button');b.textContent=(m.volume?m.volume+' — ':'')+m.title+' · OPEN READER';b.onclick=()=>openKReader(i);mg.appendChild(b);});}if(cg){cg.innerHTML='';(kState.content||[]).forEach(x=>{const b=document.createElement('button');b.textContent=x.type.toUpperCase()+' — '+x.title;cg.appendChild(b);});}const grid=document.getElementById('magazineGrid');if(grid){grid.innerHTML='';(kState.magazines||[]).forEach((m,i)=>{const card=document.createElement('article');card.className='card';if(m.cover){const img=document.createElement('img');img.src=m.cover;img.alt=m.title;card.appendChild(img);}const label=document.createElement('div');label.style.cssText='padding:15px;color:var(--fg);background:var(--bg);font-size:12px';label.textContent=(m.volume?m.volume+' · ':'')+m.title;card.appendChild(label);card.onclick=()=>openKReader(i);grid.appendChild(card);});}
-  ['newzpaper','musik','thunderkon'].forEach(type=>{const grid=document.getElementById(type+'Grid');if(!grid)return;grid.innerHTML='';(kState.content||[]).filter(x=>x.type===type).forEach(item=>{const card=document.createElement('article');card.className='card';if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=item.title;card.appendChild(img);}const label=document.createElement('div');label.style.cssText='padding:15px;color:var(--fg);background:var(--bg);font-size:12px';label.innerHTML='<strong></strong><p></p>';label.querySelector('strong').textContent=item.title;label.querySelector('p').textContent=item.description;card.appendChild(label);grid.appendChild(card);});});}
+  ['newzpaper','musik'].forEach(type=>{const grid=document.getElementById(type+'Grid');if(!grid)return;grid.innerHTML='';(kState.content||[]).filter(x=>x.type===type).forEach(item=>{const card=document.createElement('article');card.className='card';if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=item.title;card.appendChild(img);}const label=document.createElement('div');label.style.cssText='padding:15px;color:var(--fg);background:var(--bg);font-size:12px';label.innerHTML='<strong></strong><p></p>';label.querySelector('strong').textContent=item.title;label.querySelector('p').textContent=item.description;card.appendChild(label);grid.appendChild(card);});});
+  renderThunderkonCover();
+}
 function openKReader(i){kReaderItems=kState.magazines||[];kReaderIndex=i;kRenderReader();document.getElementById('kReader').classList.add('open');}
 function closeKReader(){document.getElementById('kReader').classList.remove('open');}
 function kRenderReader(){const m=kReaderItems[kReaderIndex];if(!m)return;document.getElementById('kReaderVolume').textContent=m.volume||'SAINT EYEKON PUBLICATION';document.getElementById('kReaderTitle').textContent=m.title;document.getElementById('kReaderDescription').textContent=m.description||'Issue preview';const pdf=document.getElementById('kReaderPdf');pdf.style.display=m.pdf?'block':'none';pdf.src=m.pdf||'about:blank';document.getElementById('kReaderPage').textContent=String(kReaderIndex+1).padStart(2,'0')+' / '+String(kReaderItems.length).padStart(2,'0');}
