@@ -3529,10 +3529,10 @@ async function kreatorPublish(){
     const {data:publishedCheck,error:verifyError}=await seSupabase.from('se_editor_published').select('id,updated_at').eq('id','main').single();
     if(verifyError)throw new Error('Publication could not be verified: '+verifyError.message);
     if(publishedCheck?.id!=='main'||Date.parse(publishedCheck.updated_at)!==Date.parse(publishedAt))throw new Error('Publication verification did not confirm the latest release.');
-    const revision=await kCreateRevision();
-    if(revision.error)throw revision.error;
     kStatus('kSelectedLabel','Published successfully. The public document and database catalog are synchronized.','good');kShowPozToast('POZTED CHANGEZ · PUBLISHED & VERIFIED');
     setTimeout(()=>{if(kOverlay.classList.contains('open'))closeKreator();},1800);
+    const revision=await kCreateRevision();
+    if(revision.error)console.warn('Publication succeeded, but its history snapshot could not be saved:',revision.error);
   }catch(error){console.error('KREATOR publish failed',error);kStatus('kSelectedLabel','Publish failed: '+error.message,'warn');}
 }
 async function kreatorLogin(){
@@ -3843,7 +3843,9 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKReader();if(kOv
    Changes are kept as local drafts; publication remains a separate, explicit step. */
 function kCloseLiveEditor(){
   const panel=document.getElementById('seSamePageLiveEditor');
+  if(kSamePageSelected)kSamePageSelected.classList.remove('se-k-live-selected');
   if(panel)panel.remove();
+  document.getElementById('seSamePageLiveEditorStyles')?.remove();
   document.removeEventListener('click',kSamePageSelectHandler,true);
   kSamePageSelecting=false;kSamePageSelected=null;
   kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
