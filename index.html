@@ -1002,7 +1002,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
     <h2>GAMES</h2>
   </div>
 
-  <div class="games-grid">
+  <div class="games-grid" id="gamesGrid">
 
     <article class="game-card">
       <h3>STAR<br>CATCHER</h3>
@@ -1569,7 +1569,7 @@ function renderAll(){
 renderAll();
 
 /* Every collection archive can be browsed as a cover grid or a vertical list. */
-const SE_COLLECTION_HOSTS=["halloweenGrid","saintGrid","b23","b24","b25","photoGrid","angelGrid","magazineGrid","newzpaperGrid","musikGrid"];
+const SE_COLLECTION_HOSTS=["halloweenGrid","saintGrid","b23","b24","b25","photoGrid","angelGrid","magazineGrid","newzpaperGrid","musikGrid","gamesGrid"];
 function seCollectionTarget(id){const host=document.getElementById(id);if(!host)return null;if(id==="halloweenGrid")return host.querySelector(".halloween-cover-grid")||host;return host;}
 function seSetCollectionView(id,mode){const host=document.getElementById(id),target=seCollectionTarget(id);if(!host||!target)return;const list=mode==="list";target.classList.toggle("se-view-list",list);target.classList.toggle("se-view-grid",!list);host.dataset.collectionView=mode;try{localStorage.setItem("se-collection-view-"+id,mode);}catch(e){}const toolbar=host.previousElementSibling?.classList.contains("collection-view-tools")?host.previousElementSibling:null;if(toolbar)toolbar.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===mode)));}
 function initCollectionViewToggles(){SE_COLLECTION_HOSTS.forEach(id=>{const host=document.getElementById(id);if(!host)return;let toolbar=host.previousElementSibling;if(!toolbar||!toolbar.classList.contains("collection-view-tools")){toolbar=document.createElement("div");toolbar.className="collection-view-tools";toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Collection viewing layout");["grid","list"].forEach(mode=>{const button=document.createElement("button");button.type="button";button.dataset.view=mode;button.textContent=mode==="grid"?"GRID VIEW":"LIST VIEW";button.setAttribute("aria-pressed","false");button.addEventListener("click",()=>seSetCollectionView(id,mode));toolbar.appendChild(button);});host.parentNode.insertBefore(toolbar,host);}let mode="grid";try{mode=localStorage.getItem("se-collection-view-"+id)||"grid";}catch(e){}seSetCollectionView(id,mode);});}
