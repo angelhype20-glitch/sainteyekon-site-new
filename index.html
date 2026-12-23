@@ -757,7 +757,11 @@ footer p{
 }
 
 
-#photoGrid .card{background:transparent;overflow:visible;animation:photokardFloat 5s ease-in-out infinite;}
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#photoGrid .card{position:relative;isolation:isolate;background:transparent;overflow:visible;animation:photokardFloat 5s ease-in-out infinite;}
+#photoGrid .card::before,#photoGrid .card::after{content:"";position:absolute;z-index:3;width:42px;height:15px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(236,236,236,.46) 48%,rgba(255,255,255,.68));border:1px solid rgba(255,255,255,.48);box-shadow:0 2px 5px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.55);backdrop-filter:blur(1px)}
+#photoGrid .card::before{top:-5px;left:-9px;transform:rotate(-34deg)}
+#photoGrid .card::after{right:-9px;bottom:-5px;transform:rotate(-34deg)}
 #photoGrid .card:nth-child(2n){animation-delay:-1.7s}#photoGrid .card:nth-child(3n){animation-delay:-3.1s}
 #photoGrid .card img{aspect-ratio:auto;max-height:520px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18));}
 @keyframes photokardFloat{0%,100%{transform:translateY(0);opacity:.94}50%{transform:translateY(-9px);opacity:1}}
@@ -3579,6 +3583,9 @@ async function kOpenLiveEditor(){
   <\/script></body></html>`);
   w.document.close();
 }
+
+document.addEventListener('contextmenu',event=>{if(event.target.closest('#photoGrid img,.halloween-cover img'))event.preventDefault();});
+document.addEventListener('dragstart',event=>{if(event.target?.tagName==='IMG')event.preventDefault();});
 
 /* Hidden menu-footer entry: a single tap never opens THE KREATOR. */
 (()=>{const secret=document.getElementById("kreatorSecretTrigger");if(!secret)return;let holdTimer=null,opened=false;const cancel=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;};secret.addEventListener("pointerdown",event=>{if(event.button!==undefined&&event.button!==0)return;opened=false;cancel();holdTimer=setTimeout(()=>{opened=true;openKreator();},4000);});["pointerup","pointercancel","pointerleave","blur"].forEach(type=>secret.addEventListener(type,cancel));secret.addEventListener("click",event=>{event.preventDefault();if(!opened)cancel();});secret.addEventListener("contextmenu",event=>event.preventDefault());})();
