@@ -3310,15 +3310,14 @@ async function kLoadPublishedState(){
   const {data,error}=await seSupabase.from('se_editor_published').select('payload,updated_at').eq('id','main').maybeSingle();
   if(error){console.warn('Could not load published KREATOR state',error);return false;}
   if(data?.payload&&typeof data.payload==='object'){
+    // The published document is the source of truth for magazine and content
+    // collections. Do not overwrite it with stale rows from auxiliary tables.
     kState={...structuredClone(K_DEFAULT),...data.payload};
-    const [magazines,galleries]=await Promise.all([
-      seSupabase.from('magazines').select('id,title,volume,description,cover_path,pdf_path,position').eq('published',true).order('position'),
-      seSupabase.from('galleries').select('id,title,section_slug,cover_path,description,position').eq('published',true).order('position')
-    ]);
-    if(!magazines.error)kState.magazines=magazines.data.map(m=>({id:m.id,title:m.title,volume:m.volume,description:m.description,cover:m.cover_path,pdf:m.pdf_path,published:true}));
+    const {data:galleries,error:galleriesError}=await seSupabase.from('galleries').select('id,title,section_slug,cover_path,description,position').eq('published',true).order('position');
     kState.content=(kState.content||[]).filter(x=>x.published!==false);
     kApplyKreatorState();
-    if(!galleries.error)await kRenderPublicGalleries(galleries.data);
+    if(!galleriesError)await kRenderPublicGalleries(galleries);
+    else console.warn('Could not load published galleries',galleriesError);
     return true;
   }
   return false;
@@ -3361,9 +3360,23 @@ async function kreatorPublish(){
     kState.magazines=(kState.magazines||[]).map(item=>({...item,published:true}));
     await kSaveCloudDraft();
     const contentIds=(kState.content||[]).map(x=>x.id);
-    if(contentIds.length){const {error}=await seSupabase.from('site_content').update({visible:true}).in('id',contentIds);if(error)throw error;}
     const magazineIds=(kState.magazines||[]).map(x=>x.id);
+    if(contentIds.length){const {error}=await seSupabase.from('site_content').update({visible:true}).in('id',contentIds);if(error)throw error;}
     if(magazineIds.length){const {error}=await seSupabase.from('magazines').update({published:true}).in('id',magazineIds);if(error)throw error;}
+
+    // Reconcile auxiliary publication flags so removed draft items cannot
+    // silently remain published in the database-backed catalog.
+    const [oldContentResult,oldMagazineResult]=await Promise.all([
+      seSupabase.from('site_content').select('id').eq('visible',true),
+      seSupabase.from('magazines').select('id').eq('published',true)
+    ]);
+    if(oldContentResult.error)throw new Error('Could not verify published content records: '+oldContentResult.error.message);
+    if(oldMagazineResult.error)throw new Error('Could not verify published magazine records: '+oldMagazineResult.error.message);
+    const staleContent=(oldContentResult.data||[]).map(x=>x.id).filter(id=>!contentIds.includes(id));
+    const staleMagazines=(oldMagazineResult.data||[]).map(x=>x.id).filter(id=>!magazineIds.includes(id));
+    if(staleContent.length){const {error}=await seSupabase.from('site_content').update({visible:false}).in('id',staleContent);if(error)throw new Error('Could not unpublish removed content: '+error.message);}
+    if(staleMagazines.length){const {error}=await seSupabase.from('magazines').update({published:false}).in('id',staleMagazines);if(error)throw new Error('Could not unpublish removed magazine issues: '+error.message);}
+
     const {error}=await seSupabase.from('se_editor_published').upsert({id:'main',payload:kState,updated_at:new Date().toISOString()},{onConflict:'id'});
     if(error)throw error;
     const {data:publishedCheck,error:verifyError}=await seSupabase.from('se_editor_published').select('id,updated_at').eq('id','main').single();
@@ -3371,7 +3384,7 @@ async function kreatorPublish(){
     if(publishedCheck?.id!=='main')throw new Error('Publication verification returned an unexpected record.');
     const revision=await kCreateRevision();
     if(revision.error)throw revision.error;
-    kStatus('kSelectedLabel','Published successfully. Public content and magazine records are now marked published.','good');
+    kStatus('kSelectedLabel','Published successfully. The public document and database catalog are synchronized.','good');
   }catch(error){console.error('KREATOR publish failed',error);kStatus('kSelectedLabel','Publish failed: '+error.message,'warn');}
 }
 async function kreatorLogin(){
