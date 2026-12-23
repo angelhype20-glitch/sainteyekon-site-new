@@ -1518,20 +1518,26 @@ function makeCard(src,label=""){
 
 }
 
-function renderGrid(id,folder,files,label=""){
+function renderGrid(id,folder,files,label="",cover=""){
 
   const el=document.getElementById(id);
 
   if(!el)return;
 
   el.innerHTML="";
-
-  files.forEach(file=>{
-    const src=/^https?:\/\//i.test(file)?file:kPublicAssetUrl(folder+file);
-    el.appendChild(
-      makeCard(src,label)
-    );
-  });
+  const sources=(files||[]).map(file=>/^https?:\/\//i.test(file)?file:kPublicAssetUrl((folder||"")+file)).filter(Boolean);
+  if(cover){
+    const coverSrc=/^https?:\/\//i.test(cover)?cover:kPublicAssetUrl((folder||"")+cover);
+    if(coverSrc){
+      const card=makeCard(coverSrc,label||"COLLECTION COVER");
+      card.classList.add("collection-cover-card");
+      card.onclick=()=>openHalloweenGallerySources(sources.length?sources:[coverSrc],label||"COLLECTION");
+      el.appendChild(card);
+      const duplicate=sources.indexOf(coverSrc);
+      if(duplicate>=0)sources.splice(duplicate,1);
+    }
+  }
+  sources.forEach(src=>el.appendChild(makeCard(src,label)));
 
 }
 
@@ -1561,48 +1567,19 @@ function renderAll(){
 
   halloweenGrid.appendChild(halloweenCovers);
 
-  renderGrid(
-    "saintGrid",
-    DATA.saint.folder,
-    DATA.saint.files
-  );
+  renderGrid("saintGrid",DATA.saint.folder,DATA.saint.files,"",DATA.saint.cover);
 
-  renderGrid(
-    "b23",
-    DATA.birthdays["2023"].folder,
-    DATA.birthdays["2023"].files
-  );
+  renderGrid("b23",DATA.birthdays["2023"].folder,DATA.birthdays["2023"].files,"",DATA.birthdays["2023"].cover);
 
-  renderGrid(
-    "b24",
-    DATA.birthdays["2024"].folder,
-    DATA.birthdays["2024"].files
-  );
+  renderGrid("b24",DATA.birthdays["2024"].folder,DATA.birthdays["2024"].files,"",DATA.birthdays["2024"].cover);
 
-  renderGrid(
-    "b25",
-    DATA.birthdays["2025"].folder,
-    DATA.birthdays["2025"].files
-  );
+  renderGrid("b25",DATA.birthdays["2025"].folder,DATA.birthdays["2025"].files,"",DATA.birthdays["2025"].cover);
 
-  renderGrid(
-    "photoGrid",
-    DATA.photocards.folder,
-    DATA.photocards.files
-  );
+  renderGrid("photoGrid",DATA.photocards.folder,DATA.photocards.files,"PHOTOKARDZ",DATA.photocards.cover);
 
-  renderGrid(
-    "angelGrid",
-    DATA.angel.folder,
-    DATA.angel.files
-  );
+  renderGrid("angelGrid",DATA.angel.folder,DATA.angel.files,"ANGEL'S VERSION",DATA.angel.cover);
 
-  renderGrid(
-    "starMafiaGrid",
-    DATA.starMafia.folder,
-    DATA.starMafia.files,
-    "STAR MAFIA ERA"
-  );
+  renderGrid("starMafiaGrid",DATA.starMafia.folder,DATA.starMafia.files,"STAR MAFIA ERA",DATA.starMafia.cover);
 
 }
 
