@@ -198,6 +198,9 @@ body.menu-open .menu-button,body.menu-open .theme-button{visibility:hidden;opaci
   font-size:12px;
   word-break:break-word;
 }
+.se-poz-toast{position:fixed;z-index:99999;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;pointer-events:none;padding:13px 18px;background:#f5f5f5;color:#050505;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.28);font:700 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-align:center;max-width:min(92vw,560px);transition:opacity .2s,transform .2s}.se-poz-toast.show{opacity:1;transform:translate(-50%,0)}
+.k-remember{display:flex;align-items:center;gap:10px;margin:12px 0 18px;font-size:10px;letter-spacing:.1em;color:var(--muted);cursor:pointer}.k-remember input{width:17px;height:17px;accent-color:var(--fg)}
+@media(max-width:600px){.se-poz-toast{bottom:14px;font-size:10px;letter-spacing:.1em}}
 .kreator-secret-trigger{display:grid;place-items:center;width:84px;height:84px;min-width:84px;min-height:84px;margin:22px auto 12px;padding:0;border:2px solid color-mix(in srgb,var(--fg) 48%,transparent);border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);font-size:48px;line-height:1;opacity:.9;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease,transform .2s ease,border-color .2s ease}
 .kreator-secret-trigger:hover,.kreator-secret-trigger:active{opacity:1;transform:scale(1.06);border-color:var(--fg)}
 .kreator-secret-trigger:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:5px}
@@ -804,6 +807,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 </head>
 
 <body>
+<div id="sePozToast" class="se-poz-toast" role="status" aria-live="polite"></div>
 
 <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
 
@@ -1182,6 +1186,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
       <h2>PRIVATE ACCESS</h2><p>Sign in with the administrator account created in Supabase Auth.</p>
       <label class="k-field">EMAIL<input id="kLoginEmail" type="email" autocomplete="username" placeholder="Administrator email"></label>
       <label class="k-field">PASSWORD<input id="kLoginPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
+      <label class="k-remember"><input id="kRememberLogin" type="checkbox" checked> REMEMBER MY LOGIN ON THIS DEVICE</label>
       <button class="k-btn" onclick="kreatorLogin()">ENTER THE KREATOR</button>
       <div id="kLoginStatus" class="k-status">Secure administrator authentication.</div>
     </div>
@@ -3251,7 +3256,14 @@ const SE_SUPABASE_KEY = 'sb_publishable_UKcfldUFEUkG1WlF64uLHg_lOSRc3_n';
 let seSupabase = null;
 let seAdminUser = null;
 try {
-  if (window.supabase?.createClient) seSupabase = window.supabase.createClient(SE_SUPABASE_URL, SE_SUPABASE_KEY);
+  if (window.supabase?.createClient) {
+    const seAuthStorage={
+      getItem:async key=>{const remember=localStorage.getItem('se-kreator-remember-login')==='true';return (remember?localStorage:sessionStorage).getItem(key);},
+      setItem:async(key,value)=>{const remember=localStorage.getItem('se-kreator-remember-login')==='true';(remember?localStorage:sessionStorage).setItem(key,value);if(remember)sessionStorage.removeItem(key);else localStorage.removeItem(key);},
+      removeItem:async key=>{localStorage.removeItem(key);sessionStorage.removeItem(key);}
+    };
+    seSupabase = window.supabase.createClient(SE_SUPABASE_URL, SE_SUPABASE_KEY,{auth:{storage:seAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  }
 } catch (error) { console.error('Supabase initialization failed', error); }
 
 const K_DEFAULT = {version:3,styles:{},sections:{},pages:[],layers:[],magazines:[],content:[],collections:{},liveEdits:[],halloween:null,games:{},themes:{light:{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'},dark:{bg:'#000000',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#000000'}},updatedAt:null};
@@ -3385,15 +3397,17 @@ function renderThunderkonCover(){
   grid.appendChild(cover);
 }
 renderThunderkonCover();
+let kPozToastEnabled=false,kSuppressPozToast=false,kPozToastTimer=null;
+function kShowPozToast(message){if(!kPozToastEnabled||kSuppressPozToast)return;const toast=document.getElementById('sePozToast');if(!toast)return;toast.textContent=message;toast.classList.add('show');clearTimeout(kPozToastTimer);kPozToastTimer=setTimeout(()=>toast.classList.remove('show'),3000);}
 let kUndoStack=[], kRedoStack=[], kSelected=null, kSelecting=false, kReaderIndex=0, kReaderItems=[], kReaderPageIndex=1, kReaderMode='first-person', kEditingMagazineIndex=-1, kEditingContentIndex=-1;
 const kOverlay=document.getElementById('kreatorOverlay');
 function kStatus(id,msg,type=''){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='k-status '+type;}}
-async function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('kreatorActions').style.display='none';document.getElementById('kreatorLogin').style.display='';document.getElementById('kreatorWorkspace').style.display='none';kRenderDrafts();kRenderSections();if(!seSupabase){kStatus('kLoginStatus','Supabase client could not initialize. Check your connection.','warn');return;}try{const {data,error}=await seSupabase.auth.getSession();if(error)throw error;const user=data.session?.user||null;if(user&&await kVerifyAdmin(user)){seAdminUser=user;kShowWorkspace();await kLoadEditorDraft();}else{seAdminUser=null;document.getElementById('kreatorActions').style.display='none';}}catch(error){console.error('KREATOR session restore failed',error);seAdminUser=null;document.getElementById('kreatorActions').style.display='none';kStatus('kLoginStatus','Could not restore administrator session: '+error.message,'warn');}}
+async function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('kreatorActions').style.display='none';document.getElementById('kreatorLogin').style.display='';document.getElementById('kreatorWorkspace').style.display='none';kRenderDrafts();kRenderSections();if(!seSupabase){kStatus('kLoginStatus','Supabase client could not initialize. Check your connection.','warn');return;}try{const {data,error}=await seSupabase.auth.getSession();if(error)throw error;const user=data.session?.user||null;if(user&&await kVerifyAdmin(user)){seAdminUser=user;kShowWorkspace();await kLoadEditorDraft();kPozToastEnabled=true;kRenderHomeTabs();}else{seAdminUser=null;document.getElementById('kreatorActions').style.display='none';}}catch(error){console.error('KREATOR session restore failed',error);seAdminUser=null;document.getElementById('kreatorActions').style.display='none';kStatus('kLoginStatus','Could not restore administrator session: '+error.message,'warn');}}
 function closeKreator(){kOverlay.classList.remove('open');kOverlay.setAttribute('aria-hidden','true');document.body.style.overflow='';kToggleSelect(false);}
 function kSnapshot(){kUndoStack.push(JSON.stringify(kState));if(kUndoStack.length>60)kUndoStack.shift();kRedoStack=[];kRenderHistory();}
 function kreatorUndo(){if(!kUndoStack.length)return;kRedoStack.push(JSON.stringify(kState));kState=JSON.parse(kUndoStack.pop());try{localStorage.setItem('se-kreator-live-edits',JSON.stringify(Array.isArray(kState.liveEdits)?kState.liveEdits:[]));}catch(e){}kApplyKreatorState();kPersistDraft();}
 function kreatorRedo(){if(!kRedoStack.length)return;kUndoStack.push(JSON.stringify(kState));kState=JSON.parse(kRedoStack.pop());try{localStorage.setItem('se-kreator-live-edits',JSON.stringify(Array.isArray(kState.liveEdits)?kState.liveEdits:[]));}catch(e){}kApplyKreatorState();kPersistDraft();}
-function kPersistDraft(){kState.updatedAt=new Date().toISOString();try{localStorage.setItem('se-kreator-draft',JSON.stringify(kState));}catch(error){console.warn('Local KREATOR backup failed',error);}}
+function kPersistDraft(){kState.updatedAt=new Date().toISOString();try{localStorage.setItem('se-kreator-draft',JSON.stringify(kState));}catch(error){console.warn('Local KREATOR backup failed',error);}if(kPozToastEnabled&&!kSuppressPozToast)kShowPozToast('POZTED CHANGEZ · Applied to your draft. SAVE DRAFT to sync it to the cloud.');}
 async function kVerifyAdmin(user){if(!seSupabase||!user?.id)return false;const {data,error}=await seSupabase.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error){console.error('KREATOR admin verification failed',error);kStatus('kLoginStatus','Administrator verification failed: '+error.message,'warn');return false;}return !!data;}
 function kApplyKreatorState(){kCollectionsApplyToData();if(!kState.halloween)kState.halloween=kHalloweenSeed();kHalloweenApplyToData();kApplyGameSettings();kRenderHalloweenStudio();if(kState.global){const r=document.documentElement.style;Object.entries(kState.global).forEach(([key,value])=>r.setProperty('--'+key,value));}if(kState.globalTypography)Object.assign(document.body.style,kState.globalTypography);if(kState.customCss){let custom=document.getElementById('kGlobalCustomStyles');if(!custom){custom=document.createElement('style');custom.id='kGlobalCustomStyles';document.head.appendChild(custom);}custom.textContent=kState.customCss;}kApplySavedStyles();kApplyLiveEdits();kRenderDrafts();kRenderLatest();kRenderPages();kRenderSections();kRenderLayers();kApplyLayers();kRenderHistory();if(kState.themes){applyTheme(theme);}}
 async function kLoadEditorDraft(){if(!seSupabase||!seAdminUser)return false;kStatus('kSelectedLabel','Loading your cloud draft…');const {data,error}=await seSupabase.from('se_editor_state').select('payload,updated_at').eq('id','main').maybeSingle();if(error){kStatus('kSelectedLabel','Could not load cloud draft: '+error.message,'warn');return false;}if(data?.payload&&typeof data.payload==='object'){kState={...structuredClone(K_DEFAULT),...data.payload};try{localStorage.setItem('se-kreator-live-edits',JSON.stringify(Array.isArray(kState.liveEdits)?kState.liveEdits:[]));}catch(e){console.warn('Could not refresh local live-editor cache',e);}}else{try{const local=JSON.parse(localStorage.getItem('se-kreator-draft')||'null');if(local&&typeof local==='object')kState={...structuredClone(K_DEFAULT),...local};}catch(e){kState=structuredClone(K_DEFAULT);}}kPersistDraft();kApplyKreatorState();kStatus('kSelectedLabel',data?.payload?'Cloud draft loaded · '+(data.updated_at||'saved'):'New cloud draft ready','good');return true;}
@@ -3433,6 +3447,7 @@ async function kSaveCloudDraft(){
   if(saveCheck?.id!=='main'||Date.parse(saveCheck.updated_at)!==Date.parse(draftUpdatedAt))throw new Error('Cloud draft verification did not confirm the latest save.');
   const revision=await kCreateRevision();
   if(revision.error)throw revision.error;
+  kShowPozToast('POZTED CHANGEZ · CLOUD DRAFT SAVED & VERIFIED');
   return true;
 }
 function kreatorSave(){try{kStatus('kSelectedLabel','Saving draft to Supabase…');await kSaveCloudDraft();kStatus('kSelectedLabel','Draft saved to your Saint Eyekon cloud workspace.','good');kRenderHistory();}catch(error){console.error('KREATOR cloud save failed',error);kStatus('kSelectedLabel','Save failed: '+error.message,'warn');}}
@@ -3474,18 +3489,20 @@ async function kreatorPublish(){
     if(publishedCheck?.id!=='main'||Date.parse(publishedCheck.updated_at)!==Date.parse(publishedAt))throw new Error('Publication verification did not confirm the latest release.');
     const revision=await kCreateRevision();
     if(revision.error)throw revision.error;
-    kStatus('kSelectedLabel','Published successfully. The public document and database catalog are synchronized.','good');
+    kStatus('kSelectedLabel','Published successfully. The public document and database catalog are synchronized.','good');kShowPozToast('POZTED CHANGEZ · PUBLISHED & VERIFIED');
   }catch(error){console.error('KREATOR publish failed',error);kStatus('kSelectedLabel','Publish failed: '+error.message,'warn');}
 }
 async function kreatorLogin(){
   if(!seSupabase){kStatus('kLoginStatus','Supabase client could not initialize. Check your connection.','warn');return;}
   const email=document.getElementById('kLoginEmail').value.trim(), password=document.getElementById('kLoginPassword').value;
   if(!email||!password){kStatus('kLoginStatus','Enter the administrator email and password.','warn');return;}
+  const remember=document.getElementById('kRememberLogin')?.checked===true;
+  try{localStorage.setItem('se-kreator-remember-login',remember?'true':'false');}catch(e){}
   kStatus('kLoginStatus','Authenticating securely with Supabase…');
   const {data,error}=await seSupabase.auth.signInWithPassword({email,password});
   if(error){kStatus('kLoginStatus',error.message,'warn');return;}
   if(!await kVerifyAdmin(data.user)){await seSupabase.auth.signOut();seAdminUser=null;kStatus('kLoginStatus','This account is not authorized to access THE KREATOR.','warn');return;}
-  seAdminUser=data.user;kShowWorkspace();await kLoadEditorDraft();
+  seAdminUser=data.user;kShowWorkspace();await kLoadEditorDraft();kPozToastEnabled=true;kRenderHomeTabs();
 }
 function kShowWorkspace(){document.getElementById('kreatorLogin').style.display='none';document.getElementById('kreatorWorkspace').style.display='grid';document.getElementById('kreatorActions').style.display='flex';kStatus('kSelectedLabel','Authenticated as '+(seAdminUser?.email||'administrator'),'good');}
 if(seSupabase){seSupabase.auth.getSession().then(async({data})=>{if(data.session&&await kVerifyAdmin(data.session.user)){seAdminUser=data.session.user;}});}
