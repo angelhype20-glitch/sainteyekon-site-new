@@ -701,6 +701,8 @@ footer p{
 .se-view-list>.card,.se-view-list .halloween-cover{display:grid!important;grid-template-columns:minmax(110px,24%) minmax(0,1fr)!important;align-items:center;min-height:125px;overflow:hidden}
 .se-view-list>.card img,.se-view-list .halloween-cover>img{width:100%!important;height:100%!important;max-height:190px!important;min-height:125px;aspect-ratio:auto!important;object-fit:cover!important;grid-column:1;grid-row:1}
 .se-view-list>.card>*:not(img),.se-view-list .halloween-cover-caption{position:static!important;grid-column:2;grid-row:1;padding:16px!important;background:var(--bg)!important;color:var(--fg)!important;text-align:left!important;align-self:stretch;display:flex;align-items:center}
+.se-view-list>.card iframe{grid-column:1 / -1!important;grid-row:2!important;width:100%!important}
+.se-view-list>.card iframe+div{grid-column:1 / -1!important;grid-row:3!important}
 .se-view-list .thunderkon-cover-placeholder{grid-column:1;grid-row:1;min-height:125px;aspect-ratio:auto}
 .se-view-list .halloween-cover-caption{font-size:.72rem!important;line-height:1.5}
 #photoGrid.se-view-list .card{animation:none!important;transform:none!important}
