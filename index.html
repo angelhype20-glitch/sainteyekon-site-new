@@ -1304,7 +1304,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
       <div id="seHomeTabNewPageFields" hidden><label>NEW PAGE TITLE<input id="seHomeTabPageTitle" maxlength="48" placeholder="PAGE TITLE"></label><label>PAGE CONTENT<textarea id="seHomeTabPageBody" rows="4" placeholder="Write text for this new page…"></textarea></label></div>
       <div class="se-home-tab-creator-actions"><button type="button" onclick="kCloseHomeTabCreator()">CANCEL</button><button type="button" onclick="kAddHomeTab()">ADD TAB</button></div>
       <p id="seHomeTabStatus" aria-live="polite"></p>
-    </div></div><div class="k-card"><h3>BLOG POST EDITOR</h3><p class="k-help">Choose a page and create a real post with text, a photograph and an optional link. Posts appear on that page in publication order.</p><label class="k-field">DESTINATION PAGE<select id="kBlogPostPage"></select></label><label class="k-field">POST TITLE<input id="kBlogPostTitle" placeholder="POST TITLE"></label><label class="k-field">POST TEXT<textarea id="kBlogPostBody" rows="7" placeholder="Write your post…"></textarea></label><div class="k-grid"><label class="k-field">IMAGE URL<input id="kBlogPostImage" placeholder="https://… or media path"></label><label class="k-field">OPTIONAL LINK<input id="kBlogPostUrl" type="url" placeholder="https://…"></label></div><label class="k-field">LINK LABEL<input id="kBlogPostLinkLabel" placeholder="READ MORE ↗"></label><button class="k-btn" onclick="kAddBlogPost()">ADD POST TO PAGE</button><div id="kBlogPostStatus" class="k-status">Create a page first, then publish posts inside it.</div></div></section>
+    </div></div><div class="k-card"><h3>BLOG POST EDITOR</h3><p class="k-help">Choose a page and create a real post with text, a photograph and an optional link. Posts appear on that page in publication order.</p><label class="k-field">DESTINATION PAGE<select id="kBlogPostPage"></select></label><label class="k-field">POST TITLE<input id="kBlogPostTitle" placeholder="POST TITLE"></label><label class="k-field">POST TEXT<textarea id="kBlogPostBody" rows="7" placeholder="Write your post…"></textarea></label><div class="k-grid"><label class="k-field">IMAGE URL<input id="kBlogPostImage" placeholder="https://… or media path"></label><label class="k-field">OR UPLOAD A PHOTO<input id="kBlogPostFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="k-field">OPTIONAL LINK<input id="kBlogPostUrl" type="url" placeholder="https://…"></label></div><label class="k-field">LINK LABEL<input id="kBlogPostLinkLabel" placeholder="READ MORE ↗"></label><button class="k-btn" onclick="kAddBlogPost()">ADD POST TO PAGE</button><div id="kBlogPostStatus" class="k-status">Create a page first, then publish posts inside it.</div><h3>POSTS · EDIT / DELETE</h3><div id="kBlogPostList" class="k-list"></div></div></section>
         <section class="k-panel" data-k-panel="typography"><h1 class="k-title">TYPOGRAPHY STUDIO</h1><p class="k-subtitle">Copperplate remains the site's primary typeface. Apply overrides to selected elements or globally.</p>
           <div class="k-card"><h3>TYPE CONTROLS</h3><div class="k-grid"><label class="k-field">FONT FAMILY<select id="kFont"><option value="Copperplate Web">Copperplate Web</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Impact">Impact</option><option value="Times New Roman">Times New Roman</option></select></label><label class="k-field">FONT WEIGHT<select id="kWeight"><option value="400">Regular</option><option value="700">Bold</option><option value="800">Extra Bold</option></select></label><label class="k-field">FONT SIZE<input type="number" id="kTypeSize" value="16" min="6" max="240"></label><label class="k-field">LINE HEIGHT<input type="number" id="kLineHeight" value="1.2" min=".5" max="4" step=".1"></label><label class="k-field">ALIGNMENT<select id="kAlign"><option>left</option><option>center</option><option>right</option><option>justify</option></select></label><label class="k-field">TEXT TRANSFORM<select id="kTransform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="k-field">TEXT COLOR<input id="kTypeColor" type="color" value="#080808"></label><label class="k-field">LETTER SPACING (PX)<input id="kTypeSpacing" type="number" value="0" min="-10" max="40" step=".5"></label><label class="k-field">WORD SPACING (PX)<input id="kTypeWordSpacing" type="number" value="0" min="-10" max="60" step=".5"></label><label class="k-field">TEXT SHADOW<input id="kTypeShadow" type="text" placeholder="1px 1px 3px #777"></label><label class="k-field">FONT STYLE<select id="kTypeStyle"><option value="normal">Normal</option><option value="italic">Italic</option></select></label><label class="k-field">DECORATION<select id="kTypeDecoration"><option value="none">None</option><option value="underline">Underline</option><option value="line-through">Line through</option></select></label></div><div class="k-row"><button class="k-btn" onclick="kApplyTypography(false)">APPLY TO SELECTED</button><button class="k-btn ghost" onclick="kApplyTypography(true)">APPLY GLOBALLY</button></div></div>
         </section>
@@ -3656,23 +3656,46 @@ function kRenderPages(){
     const nav=document.querySelector('.menu-links');if(nav){const button=document.createElement('button');button.className='menu-link';button.dataset.customNav='true';button.textContent=page.nav||page.title;button.onclick=()=>showSection(page.id);nav.appendChild(button);}
   });
 }
-function kAddBlogPost(){
+  kRenderBlogPostList();
+
+let kEditingBlogPostPageId=null,kEditingBlogPostIndex=-1;
+function kRenderBlogPostList(){
+  const host=document.getElementById('kBlogPostList');if(!host)return;host.innerHTML='';
+  (kState.pages||[]).forEach(page=>(page.posts||[]).forEach((post,index)=>{
+    const row=document.createElement('div');row.className='k-row';
+    const label=document.createElement('span');label.textContent=(page.title||page.nav)+' · '+(post.title||'UNTITLED');label.style.flex='1';
+    const edit=document.createElement('button');edit.className='k-btn ghost';edit.textContent='EDIT';edit.onclick=()=>{document.getElementById('kBlogPostPage').value=page.id;document.getElementById('kBlogPostTitle').value=post.title||'';document.getElementById('kBlogPostBody').value=post.body||'';document.getElementById('kBlogPostImage').value=post.image||'';document.getElementById('kBlogPostUrl').value=post.url||'';document.getElementById('kBlogPostLinkLabel').value=post.linkLabel||'';kEditingBlogPostPageId=page.id;kEditingBlogPostIndex=index;const button=document.querySelector('[onclick="kAddBlogPost()"]');if(button)button.textContent='SAVE POST CHANGES';kStatus('kBlogPostStatus','Editing “'+(post.title||'UNTITLED')+'”. Save changes when ready.','good');};
+    const del=document.createElement('button');del.className='k-btn danger';del.textContent='DELETE';del.onclick=()=>{if(!confirm('Delete this post from '+(page.title||page.nav)+'?'))return;kSnapshot();page.posts.splice(index,1);kRenderPages();kPersistDraft();};
+    row.append(label,edit,del);host.appendChild(row);
+  }));
+  if(!host.children.length)host.textContent='No posts yet. Create a page, then add your first post above.';
+}
+async function kAddBlogPost(){
   if(!seAdminUser)return kStatus('kBlogPostStatus','Administrator access is required.','warn');
-  const pageId=document.getElementById('kBlogPostPage')?.value;
-  const page=(kState.pages||[]).find(item=>item.id===pageId);
+  const pageId=document.getElementById('kBlogPostPage')?.value,page=(kState.pages||[]).find(item=>item.id===pageId);
   if(!page)return kStatus('kBlogPostStatus','Create a page first.','warn');
-  const title=document.getElementById('kBlogPostTitle').value.trim();
-  const body=document.getElementById('kBlogPostBody').value.trim();
-  const image=document.getElementById('kBlogPostImage').value.trim();
-  const url=document.getElementById('kBlogPostUrl').value.trim();
-  if(!title&&!body&&!image&&!url)return kStatus('kBlogPostStatus','Add a title, text, image or link before creating the post.','warn');
+  const title=document.getElementById('kBlogPostTitle').value.trim(),body=document.getElementById('kBlogPostBody').value.trim(),url=document.getElementById('kBlogPostUrl').value.trim();
+  let image=document.getElementById('kBlogPostImage').value.trim();
   if(url&&!/^https?:\/\//i.test(url))return kStatus('kBlogPostStatus','Use a complete http:// or https:// link.','warn');
+  const file=document.getElementById('kBlogPostFile')?.files?.[0];
+  if(file){
+    if(!seSupabase)return kStatus('kBlogPostStatus','Supabase is unavailable.','warn');
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)return kStatus('kBlogPostStatus','Choose a JPG, PNG or WEBP image up to 20 MB.','warn');
+    kStatus('kBlogPostStatus','Uploading your post photograph…');
+    const path='blog-posts/'+Date.now()+'-'+crypto.randomUUID()+'-'+file.name.replace(/[^a-z0-9._-]/gi,'-');
+    const {error}=await seSupabase.storage.from('site-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+    if(error)return kStatus('kBlogPostStatus','Photo upload failed: '+error.message,'warn');
+    image=seSupabase.storage.from('site-images').getPublicUrl(path).data.publicUrl;
+  }
+  if(!title&&!body&&!image&&!url)return kStatus('kBlogPostStatus','Add a title, text, image or link before creating the post.','warn');
   kSnapshot();page.posts=Array.isArray(page.posts)?page.posts:[];
-  page.posts.unshift({id:'post-'+Date.now().toString(36),title:title||'UNTITLED',body,image,url,date:new Date().toLocaleDateString(),linkLabel:document.getElementById('kBlogPostLinkLabel').value.trim()});
-  kRenderPages();kRenderSections();kPersistDraft();
-  ['kBlogPostTitle','kBlogPostBody','kBlogPostImage','kBlogPostUrl','kBlogPostLinkLabel'].forEach(id=>document.getElementById(id).value='');
-  if(typeof showSection==='function')showSection(page.id);
-  kStatus('kBlogPostStatus','Post added to '+page.title+'. Save Draft to sync it, then Publish to make it public.','good');
+  const post={id:kEditingBlogPostIndex>=0?page.posts[kEditingBlogPostIndex]?.id||'post-'+Date.now().toString(36):'post-'+Date.now().toString(36),title:title||'UNTITLED',body,image,url,date:new Date().toLocaleDateString(),linkLabel:document.getElementById('kBlogPostLinkLabel').value.trim()};
+  if(kEditingBlogPostPageId===page.id&&kEditingBlogPostIndex>=0)page.posts[kEditingBlogPostIndex]=post;else page.posts.unshift(post);
+  kEditingBlogPostPageId=null;kEditingBlogPostIndex=-1;
+  ['kBlogPostTitle','kBlogPostBody','kBlogPostImage','kBlogPostUrl','kBlogPostLinkLabel','kBlogPostFile'].forEach(id=>{const field=document.getElementById(id);if(field)field.value='';});
+  const button=document.querySelector('[onclick="kAddBlogPost()"]');if(button)button.textContent='ADD POST TO PAGE';
+  kRenderPages();kRenderSections();kPersistDraft();if(typeof showSection==='function')showSection(page.id);
+  kStatus('kBlogPostStatus','Post saved to '+page.title+'. Save Draft to sync it, then Publish to make it public.','good');
 }
 
 function kAddLayer(){if(!kSelected)return kStatus('kSelectedLabel','Select an element before adding a layer.','warn');if(!kSelected.id)kSaveElementStyle(kSelected);const layer={id:'layer-'+Date.now().toString(36),target:'#'+CSS.escape(kSelected.id),name:document.getElementById('kLayerName').value.trim()||'OVERLAY',color:document.getElementById('kLayerColor').value,opacity:Number(document.getElementById('kLayerOpacity').value)/100,blend:document.getElementById('kLayerBlend').value};kSnapshot();kState.layers=kState.layers||[];kState.layers.push(layer);kRenderLayers();kApplyLayers();kPersistDraft();}
