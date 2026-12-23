@@ -3423,19 +3423,7 @@ async function kSaveCloudDraft(){
   if(!seSupabase||!seAdminUser)throw new Error('Sign in as the site administrator first.');
   if(!Array.isArray(kState.liveEdits))kState.liveEdits=[];
   kState.magazines=(kState.magazines||[]).map((m,i)=>({...m,id:m.id||crypto.randomUUID(),position:i}));
-  if(kState.magazines.length){
-    const rows=kState.magazines.map((m,i)=>({id:m.id,title:m.title||'UNTITLED ISSUE',volume:m.volume||null,description:m.description||null,cover_path:m.cover||null,pdf_path:m.pdf||null,published:m.published===true,position:i}));
-    const {error:magError}=await seSupabase.from('magazines').upsert(rows,{onConflict:'id'});
-    if(magError)throw new Error('Magazine sync failed: '+magError.message);
-  }
-  const gameRows=Object.entries(kState.games||{}).map(([game_slug,settings])=>({game_slug,settings,updated_at:new Date().toISOString()}));
-  if(gameRows.length){const {error:gameError}=await seSupabase.from('game_settings').upsert(gameRows,{onConflict:'game_slug'});if(gameError)throw new Error('Game settings sync failed: '+gameError.message);}
   kState.content=(kState.content||[]).map((item,i)=>({...item,id:item.id||crypto.randomUUID(),position:i}));
-  if(kState.content.length){
-    const rows=kState.content.map((item,i)=>({id:item.id,section_slug:item.type==='thunderkon'?'halloween':item.type,content_type:item.type,content:{title:item.title,description:item.description,image:item.image,url:item.url||''},position:i,visible:item.published===true}));
-    const {error:contentError}=await seSupabase.from('site_content').upsert(rows,{onConflict:'id'});
-    if(contentError)throw new Error('Archive sync failed: '+contentError.message);
-  }
   kPersistDraft();
   const {error}=await seSupabase.from('se_editor_state').upsert({id:'main',payload:kState,updated_at:new Date().toISOString(),updated_by:seAdminUser.id},{onConflict:'id'});
   if(error)throw error;
@@ -3446,7 +3434,7 @@ async function kSaveCloudDraft(){
   if(revision.error)throw revision.error;
   return true;
 }
-async function kreatorSave(){try{kStatus('kSelectedLabel','Saving draft to Supabase…');await kSaveCloudDraft();kStatus('kSelectedLabel','Draft saved to your Saint Eyekon cloud workspace.','good');kRenderHistory();}catch(error){console.error('KREATOR cloud save failed',error);kStatus('kSelectedLabel','Save failed: '+error.message,'warn');}}
+function kreatorSave(){try{kStatus('kSelectedLabel','Saving draft to Supabase…');await kSaveCloudDraft();kStatus('kSelectedLabel','Draft saved to your Saint Eyekon cloud workspace.','good');kRenderHistory();}catch(error){console.error('KREATOR cloud save failed',error);kStatus('kSelectedLabel','Save failed: '+error.message,'warn');}}
 function kreatorPreview(){kPersistDraft();kApplyKreatorState();kStatus('kSelectedLabel','Previewing current draft. Changes are not public until you publish.','good');}
 async function kreatorPublish(){
   if(!seSupabase||!seAdminUser){kStatus('kSelectedLabel','Sign in as the site administrator before publishing.','warn');return;}
@@ -3455,13 +3443,17 @@ async function kreatorPublish(){
     kState.content=(kState.content||[]).map(item=>({...item,published:true}));
     kState.magazines=(kState.magazines||[]).map(item=>({...item,published:true}));
     await kSaveCloudDraft();
-    const contentIds=(kState.content||[]).map(x=>x.id);
-    const magazineIds=(kState.magazines||[]).map(x=>x.id);
-    if(contentIds.length){const {error}=await seSupabase.from('site_content').update({visible:true}).in('id',contentIds);if(error)throw error;}
-    if(magazineIds.length){const {error}=await seSupabase.from('magazines').update({published:true}).in('id',magazineIds);if(error)throw error;}
 
-    // Reconcile auxiliary publication flags so removed draft items cannot
-    // silently remain published in the database-backed catalog.
+    const magazineIds=(kState.magazines||[]).map(x=>x.id);
+    const contentIds=(kState.content||[]).map(x=>x.id);
+    const magazineRows=(kState.magazines||[]).map((m,i)=>({id:m.id,title:m.title||'UNTITLED ISSUE',volume:m.volume||null,description:m.description||null,cover_path:m.cover||null,pdf_path:m.pdf||null,published:true,position:i}));
+    const contentRows=(kState.content||[]).map((item,i)=>({id:item.id,section_slug:item.type==='thunderkon'?'halloween':item.type,content_type:item.type,content:{title:item.title,description:item.description,image:item.image,url:item.url||''},position:i,visible:true}));
+    const gameRows=Object.entries(kState.games||{}).map(([game_slug,settings])=>({game_slug,settings,updated_at:new Date().toISOString()}));
+
+    if(magazineRows.length){const {error}=await seSupabase.from('magazines').upsert(magazineRows,{onConflict:'id'});if(error)throw new Error('Magazine publication sync failed: '+error.message);}
+    if(contentRows.length){const {error}=await seSupabase.from('site_content').upsert(contentRows,{onConflict:'id'});if(error)throw new Error('Archive publication sync failed: '+error.message);}
+    if(gameRows.length){const {error}=await seSupabase.from('game_settings').upsert(gameRows,{onConflict:'game_slug'});if(error)throw new Error('Game settings publication sync failed: '+error.message);}
+
     const [oldContentResult,oldMagazineResult]=await Promise.all([
       seSupabase.from('site_content').select('id').eq('visible',true),
       seSupabase.from('magazines').select('id').eq('published',true)
