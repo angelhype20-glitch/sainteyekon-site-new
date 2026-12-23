@@ -666,6 +666,20 @@ footer p{
 .halloween-cover img{aspect-ratio:4/5;object-fit:cover}
 .k-halloween-image-row{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #333}.k-halloween-image-row img{width:58px;height:70px;object-fit:cover;background:#222}.k-halloween-image-row button{min-height:34px;padding:6px 9px;font-size:10px}.k-halloween-image-row[draggable=true]{cursor:grab}.k-halloween-image-row.dragging{opacity:.4}
 @media(max-width:600px){.k-halloween-image-row{grid-template-columns:48px minmax(0,1fr) auto auto}.k-halloween-image-row img{width:48px;height:58px}.k-halloween-image-row .k-h-hide-mobile{display:none}}
+
+/* VISITOR COLLECTION VIEW SWITCHER — GRID / LIST */
+.collection-view-tools{display:flex;justify-content:flex-end;gap:7px;margin:0 0 18px;font:10px Arial,sans-serif;letter-spacing:.12em}
+.collection-view-tools button{border:1px solid currentColor;background:transparent;color:inherit;padding:9px 12px;cursor:pointer;opacity:.65}
+.collection-view-tools button[aria-pressed="true"]{background:var(--fg);color:var(--bg);opacity:1}
+.se-view-grid.grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}
+.se-view-list{display:flex!important;flex-direction:column!important;gap:14px!important}
+.se-view-list>.card,.se-view-list .halloween-cover{display:grid!important;grid-template-columns:minmax(110px,24%) minmax(0,1fr)!important;align-items:center;min-height:125px;overflow:hidden}
+.se-view-list>.card img,.se-view-list .halloween-cover>img{width:100%!important;height:100%!important;max-height:190px!important;min-height:125px;aspect-ratio:auto!important;object-fit:cover!important;grid-column:1;grid-row:1}
+.se-view-list>.card>*:not(img),.se-view-list .halloween-cover-caption{position:static!important;grid-column:2;grid-row:1;padding:16px!important;background:var(--bg)!important;color:var(--fg)!important;text-align:left!important;align-self:stretch;display:flex;align-items:center}
+.se-view-list .thunderkon-cover-placeholder{grid-column:1;grid-row:1;min-height:125px;aspect-ratio:auto}
+.se-view-list .halloween-cover-caption{font-size:.72rem!important;line-height:1.5}
+#photoGrid.se-view-list .card{animation:none!important;transform:none!important}
+@media(max-width:520px){.se-view-grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.se-view-list>.card,.se-view-list .halloween-cover{grid-template-columns:105px minmax(0,1fr)!important;min-height:112px}.se-view-list>.card img,.se-view-list .halloween-cover>img{min-height:112px;max-height:150px}}
 .halloween-cover-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:.62rem;letter-spacing:.1em;text-align:center}
 .halloween-gallery-prev,.halloween-gallery-next{position:absolute;top:50%;transform:translateY(-50%);border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:white;font-size:42px;width:48px;height:58px;cursor:pointer;z-index:3}
 .halloween-gallery-prev{left:14px}.halloween-gallery-next{right:14px}
@@ -1537,6 +1551,14 @@ function renderAll(){
 }
 
 renderAll();
+
+/* Every collection archive can be browsed as a cover grid or a vertical list. */
+const SE_COLLECTION_HOSTS=["halloweenGrid","saintGrid","b23","b24","b25","photoGrid","angelGrid","magazineGrid","newzpaperGrid","musikGrid"];
+function seCollectionTarget(id){const host=document.getElementById(id);if(!host)return null;if(id==="halloweenGrid")return host.querySelector(".halloween-cover-grid")||host;return host;}
+function seSetCollectionView(id,mode){const host=document.getElementById(id),target=seCollectionTarget(id);if(!host||!target)return;const list=mode==="list";target.classList.toggle("se-view-list",list);target.classList.toggle("se-view-grid",!list);host.dataset.collectionView=mode;try{localStorage.setItem("se-collection-view-"+id,mode);}catch(e){}const toolbar=host.previousElementSibling?.classList.contains("collection-view-tools")?host.previousElementSibling:null;if(toolbar)toolbar.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===mode)));}
+function initCollectionViewToggles(){SE_COLLECTION_HOSTS.forEach(id=>{const host=document.getElementById(id);if(!host)return;let toolbar=host.previousElementSibling;if(!toolbar||!toolbar.classList.contains("collection-view-tools")){toolbar=document.createElement("div");toolbar.className="collection-view-tools";toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Collection viewing layout");["grid","list"].forEach(mode=>{const button=document.createElement("button");button.type="button";button.dataset.view=mode;button.textContent=mode==="grid"?"GRID VIEW":"LIST VIEW";button.setAttribute("aria-pressed","false");button.addEventListener("click",()=>seSetCollectionView(id,mode));toolbar.appendChild(button);});host.parentNode.insertBefore(toolbar,host);}let mode="grid";try{mode=localStorage.getItem("se-collection-view-"+id)||"grid";}catch(e){}seSetCollectionView(id,mode);});}
+
+initCollectionViewToggles();
 
 /* MENU */
 
@@ -3202,7 +3224,7 @@ function kHalloweenSeed(){const out={};Object.entries(DATA.halloween).forEach(([
 if(!kState.halloween)kState.halloween=kHalloweenSeed();
 let kHalloweenDragged=-1;
 function kHalloweenCurrent(){const id=document.getElementById("kHalloweenSelect")?.value;return id&&kState.halloween?.[id]?kState.halloween[id]:null;}
-function kHalloweenApplyToData(){if(!kState.halloween)return;const next={};Object.entries(kState.halloween).forEach(([id,x])=>next[id]={title:x.title||id,slogan:x.slogan||"",folder:x.folder||"",files:[...(x.files||[])],cover:x.cover||""});DATA.halloween=next;if(typeof renderAll==="function")renderAll();}
+function kHalloweenApplyToData(){if(!kState.halloween)return;const next={};Object.entries(kState.halloween).forEach(([id,x])=>next[id]={title:x.title||id,slogan:x.slogan||"",folder:x.folder||"",files:[...(x.files||[])],cover:x.cover||""});DATA.halloween=next;if(typeof renderAll==="function"){renderAll();initCollectionViewToggles();}}
 function kHalloweenLoadSelected(){const id=document.getElementById("kHalloweenSelect").value,x=kState.halloween?.[id];if(!x)return;document.getElementById("kHalloweenTitle").value=x.title||id;document.getElementById("kHalloweenSlogan").value=x.slogan||"";document.getElementById("kHalloweenCover").value=x.cover||((x.files||[])[0]?( /^https?:\/\//i.test(x.files[0])?x.files[0]:(x.folder||"")+x.files[0]):"");kHalloweenRenderList();}
 function kRenderHalloweenStudio(){const s=document.getElementById("kHalloweenSelect");if(!s)return;if(!kState.halloween)kState.halloween=kHalloweenSeed();const old=s.value;s.innerHTML="";Object.entries(kState.halloween).forEach(([id,x])=>{const o=document.createElement("option");o.value=id;o.textContent=x.title||id;s.appendChild(o);});if(kState.halloween[old])s.value=old;kHalloweenLoadSelected();}
 function kHalloweenRenderList(){const host=document.getElementById("kHalloweenImageList"),x=kHalloweenCurrent();if(!host)return;host.innerHTML="";if(!x)return;(x.files||[]).forEach((file,i)=>{const src=/^https?:\/\//i.test(file)?file:(x.folder||"")+file,row=document.createElement("div");row.className="k-halloween-image-row";row.draggable=true;row.dataset.index=i;const img=document.createElement("img");img.src=src;img.alt=(x.title||"Halloween")+" "+(i+1);const name=document.createElement("span");name.textContent=(i+1)+". "+file.split("/").pop();name.style.cssText="font:10px Arial;overflow-wrap:anywhere";const btn=(txt,fn,cls="k-btn ghost")=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b;};row.append(img,name,btn("↑",()=>kHalloweenMove(i,-1)),btn("↓",()=>kHalloweenMove(i,1)),btn("COVER",()=>{kSnapshot();x.cover=src;document.getElementById("kHalloweenCover").value=src;kHalloweenApplyToData();kPersistDraft();},"k-btn ghost k-h-hide-mobile"),btn("×",()=>{kSnapshot();x.files.splice(i,1);if(x.cover===src)x.cover="";kHalloweenApplyToData();kHalloweenRenderList();kPersistDraft();},"k-btn danger"));row.addEventListener("dragstart",()=>{kHalloweenDragged=i;row.classList.add("dragging");});row.addEventListener("dragend",()=>row.classList.remove("dragging"));row.addEventListener("dragover",e=>e.preventDefault());row.addEventListener("drop",e=>{e.preventDefault();const from=kHalloweenDragged,to=Number(row.dataset.index);if(from<0||from===to)return;kSnapshot();const moved=x.files.splice(from,1)[0];x.files.splice(to,0,moved);kHalloweenApplyToData();kHalloweenRenderList();kPersistDraft();});host.appendChild(row);});if(!x.files?.length)host.textContent="No photos yet. Upload images above.";}
@@ -3375,6 +3397,7 @@ function kRenderDrafts(){
   const grid=document.getElementById('magazineGrid');if(grid){grid.innerHTML='';(kState.magazines||[]).forEach((m,i)=>{const card=document.createElement('article');card.className='card';if(m.cover){const img=document.createElement('img');img.src=m.cover;img.alt=m.title;card.appendChild(img);}const label=document.createElement('div');label.style.cssText='padding:15px;color:var(--fg);background:var(--bg);font-size:12px';label.textContent=(m.volume?m.volume+' · ':'')+m.title;card.appendChild(label);card.onclick=()=>openKReader(i);grid.appendChild(card);});}
   ['newzpaper','musik'].forEach(type=>{const grid=document.getElementById(type+'Grid');if(!grid)return;grid.innerHTML='';(kState.content||[]).filter(x=>x.type===type).forEach(item=>{const card=document.createElement('article');card.className='card';if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=item.title;card.appendChild(img);}const label=document.createElement('div');label.style.cssText='padding:15px;color:var(--fg);background:var(--bg);font-size:12px';label.innerHTML='<strong></strong><p></p>';label.querySelector('strong').textContent=item.title;label.querySelector('p').textContent=item.description;card.appendChild(label);grid.appendChild(card);});});
   renderThunderkonCover();
+  initCollectionViewToggles();
 }
 function openKReader(i){kReaderItems=kState.magazines||[];kReaderIndex=i;kRenderReader();document.getElementById('kReader').classList.add('open');}
 function closeKReader(){document.getElementById('kReader').classList.remove('open');}
