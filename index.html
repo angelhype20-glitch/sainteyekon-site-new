@@ -3333,6 +3333,8 @@ async function kLoadPublishedState(){
     else console.warn('Could not load published galleries',galleriesError);
     return true;
   }
+  const {data:galleries,error:galleriesError}=await seSupabase.from('galleries').select('id,title,section_slug,cover_path,description,position').eq('published',true).order('position');
+  if(!galleriesError)await kRenderPublicGalleries(galleries);else console.warn('Could not load published galleries',galleriesError);
   return false;
 }
 async function kCreateRevision(){if(!seSupabase||!seAdminUser)return {error:{message:'Administrator session required.'}};return await seSupabase.from('se_editor_revisions').insert({document_id:'main',snapshot:kState,created_by:seAdminUser.id});}
