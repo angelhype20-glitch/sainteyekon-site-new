@@ -28,7 +28,7 @@ html[data-theme="dark"]{
   --bg:#000000;
   --fg:#f5f5f5;
   --muted:#aaa;
-  --panel:rgba(0,0,0,.97);
+  --panel:#000000;
 }
 
 *{box-sizing:border-box}
@@ -198,6 +198,8 @@ body.menu-open .menu-button,body.menu-open .theme-button{visibility:hidden;opaci
   font-size:12px;
   word-break:break-word;
 }
+.kreator-secret-trigger{display:block;margin:14px auto 0;padding:3px 8px;border:0;background:transparent;color:var(--fg);font-size:13px;line-height:1;opacity:.16;cursor:default;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kreator-secret-trigger:focus-visible{opacity:.5;outline:1px dotted currentColor;outline-offset:3px}
 
 /* SECTIONS */
 
@@ -902,6 +904,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
   <a class="menu-email" href="mailto:sainteyekon20@gmail.com">
     sainteyekon20@gmail.com
   </a>
+  <button class="kreator-secret-trigger" id="kreatorSecretTrigger" type="button" aria-label="Private administrator access">⭑</button>
 
 </aside>
 
@@ -910,7 +913,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 <section id="home" class="site-section active hero">
   <div class="hero-inner">
 
-    <button class="hero-star kreator-trigger" type="button" aria-label="Open THE KREATOR" onclick="openKreator()">⭑</button>
+    <div class="hero-star" aria-hidden="true">⭑</div>
 
     <img
       class="hero-photo"
@@ -1144,7 +1147,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
   <div class="kreator-shell">
     <header class="kreator-head">
       <div class="kreator-brand">THE KREATOR <small>SAINT EYEKON CREATIVE CONTROL ROOM</small></div>
-      <div class="kreator-actions">
+      <div class="kreator-actions" id="kreatorActions" style="display:none">
         <button class="k-btn ghost" onclick="kreatorUndo()">UNDO</button>
         <button class="k-btn ghost" onclick="kreatorRedo()">REDO</button>
         <button class="k-btn ghost" onclick="kreatorPreview()">PREVIEW</button>
@@ -3291,7 +3294,7 @@ renderThunderkonCover();
 let kUndoStack=[], kRedoStack=[], kSelected=null, kSelecting=false, kReaderIndex=0, kReaderItems=[], kReaderPageIndex=1, kReaderMode='first-person', kEditingMagazineIndex=-1, kEditingContentIndex=-1;
 const kOverlay=document.getElementById('kreatorOverlay');
 function kStatus(id,msg,type=''){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='k-status '+type;}}
-async function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';kRenderDrafts();kRenderSections();if(!seSupabase){kStatus('kLoginStatus','Supabase client could not initialize. Check your connection.','warn');return;}try{const {data,error}=await seSupabase.auth.getSession();if(error)throw error;const user=data.session?.user||null;if(user&&await kVerifyAdmin(user)){seAdminUser=user;kShowWorkspace();await kLoadEditorDraft();}else{seAdminUser=null;document.getElementById('kreatorLogin').style.display='';document.getElementById('kreatorWorkspace').style.display='none';}}catch(error){console.error('KREATOR session restore failed',error);kStatus('kLoginStatus','Could not restore administrator session: '+error.message,'warn');}}
+async function openKreator(){kOverlay.classList.add('open');kOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('kreatorActions').style.display='none';document.getElementById('kreatorLogin').style.display='';document.getElementById('kreatorWorkspace').style.display='none';kRenderDrafts();kRenderSections();if(!seSupabase){kStatus('kLoginStatus','Supabase client could not initialize. Check your connection.','warn');return;}try{const {data,error}=await seSupabase.auth.getSession();if(error)throw error;const user=data.session?.user||null;if(user&&await kVerifyAdmin(user)){seAdminUser=user;kShowWorkspace();await kLoadEditorDraft();}else{seAdminUser=null;document.getElementById('kreatorActions').style.display='none';}}catch(error){console.error('KREATOR session restore failed',error);seAdminUser=null;document.getElementById('kreatorActions').style.display='none';kStatus('kLoginStatus','Could not restore administrator session: '+error.message,'warn');}}
 function closeKreator(){kOverlay.classList.remove('open');kOverlay.setAttribute('aria-hidden','true');document.body.style.overflow='';kToggleSelect(false);}
 function kSnapshot(){kUndoStack.push(JSON.stringify(kState));if(kUndoStack.length>60)kUndoStack.shift();kRedoStack=[];kRenderHistory();}
 function kreatorUndo(){if(!kUndoStack.length)return;kRedoStack.push(JSON.stringify(kState));kState=JSON.parse(kUndoStack.pop());kApplySavedStyles();kPersistDraft();kRenderDrafts();kRenderSections();kRenderHistory();}
@@ -3379,7 +3382,7 @@ async function kreatorLogin(){
   if(!await kVerifyAdmin(data.user)){await seSupabase.auth.signOut();seAdminUser=null;kStatus('kLoginStatus','This account is not authorized to access THE KREATOR.','warn');return;}
   seAdminUser=data.user;kShowWorkspace();await kLoadEditorDraft();
 }
-function kShowWorkspace(){document.getElementById('kreatorLogin').style.display='none';document.getElementById('kreatorWorkspace').style.display='grid';kStatus('kSelectedLabel','Authenticated as '+(seAdminUser?.email||'administrator'),'good');}
+function kShowWorkspace(){document.getElementById('kreatorLogin').style.display='none';document.getElementById('kreatorWorkspace').style.display='grid';document.getElementById('kreatorActions').style.display='flex';kStatus('kSelectedLabel','Authenticated as '+(seAdminUser?.email||'administrator'),'good');}
 if(seSupabase){seSupabase.auth.getSession().then(async({data})=>{if(data.session&&await kVerifyAdmin(data.session.user)){seAdminUser=data.session.user;}});}
 document.querySelectorAll('[data-k-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-k-tab]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('[data-k-panel]').forEach(x=>x.classList.toggle('active',x.dataset.kPanel===btn.dataset.kTab));if(btn.dataset.kTab==='halloween')kRenderHalloweenStudio();if(btn.dataset.kTab==='media')kMediaLoad();if(btn.dataset.kTab==='content')kPopulateLatestTargets();kToggleSelect(false);}));
 function kToggleSelect(force){kSelecting=typeof force==='boolean'?force:!kSelecting;document.body.classList.toggle('kreator-selecting',kSelecting);document.getElementById('kSelectToggle').textContent=kSelecting?'STOP SELECTING':'START SELECTING';}
@@ -3532,7 +3535,7 @@ function kExportDraft(){const blob=new Blob([JSON.stringify(kState,null,2)],{typ
 
 /* Apply saved theme palettes without changing the original AUTO/NIGHT/LIGHT cycle. */
 const kOriginalApplyTheme=applyTheme;
-applyTheme=function(mode){kOriginalApplyTheme(mode);const palette=kState.themes?.[mode==='auto'?(media.matches?'dark':'light'):mode];if(palette){const r=document.documentElement.style;r.setProperty('--bg',palette.bg);r.setProperty('--fg',palette.fg);r.setProperty('--muted',palette.muted);r.setProperty('--panel',palette.panel);}};
+applyTheme=function(mode){kOriginalApplyTheme(mode);const actual=mode==='auto'?(media.matches?'dark':'light'):mode;const palette=actual==='dark'?{bg:'#000000',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#000000'}:(kState.themes?.light||{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'});const r=document.documentElement.style;r.setProperty('--bg',palette.bg);r.setProperty('--fg',palette.fg);r.setProperty('--muted',palette.muted);r.setProperty('--panel',palette.panel);};
 function kApplyLiveEdits(){
   try{const edits=Array.isArray(kState.liveEdits)?kState.liveEdits:JSON.parse(localStorage.getItem('se-kreator-live-edits')||'[]');edits.forEach(item=>{if(!item.selector||!item.selector.startsWith('#'))return;const el=document.querySelector(item.selector);if(!el)return;if(item.html!==undefined)el.innerHTML=item.html;if(item.style)el.setAttribute('style',item.style);if(item.src&&el.tagName==='IMG')el.src=item.src;});}catch(e){console.warn('Could not restore live editor draft',e);}
 }
@@ -3543,9 +3546,12 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKReader();if(kOv
 
 /* LIVE EDITOR WINDOW: separate workspace + synchronized page copy.
    Changes are kept as local drafts; publication remains a separate, explicit step. */
-function kOpenLiveEditor(){
-  const w=window.open('','SE_KREATOR_LIVE_EDITOR','width=1500,height=950,resizable=yes,scrollbars=yes');
+async function kOpenLiveEditor(){
+  if(!seSupabase){kStatus('kSelectedLabel','Supabase authentication is unavailable. Live Editor remains locked.','warn');return;}
+  const w=window.open('about:blank','SE_KREATOR_LIVE_EDITOR','width=1500,height=950,resizable=yes,scrollbars=yes');
   if(!w){alert('Your browser blocked the editor window. Allow pop-ups for sainteyekon.com and try again.');return;}
+  w.document.write('<!doctype html><title>Verifying administrator access…</title><body style="background:#000;color:#fff;font:14px Arial;padding:30px">VERIFYING PRIVATE ACCESS…</body>');
+  try{const {data,error}=await seSupabase.auth.getSession();if(error)throw error;const user=data.session?.user||null;if(!user||!await kVerifyAdmin(user)){w.close();seAdminUser=null;document.getElementById('kreatorActions').style.display='none';document.getElementById('kreatorLogin').style.display='';document.getElementById('kreatorWorkspace').style.display='none';kStatus('kLoginStatus','Administrator session required. Please sign in again.','warn');return;}seAdminUser=user;}catch(error){w.close();kStatus('kSelectedLabel','Live Editor access check failed: '+error.message,'warn');return;}
   const pageURL=location.href.split('#')[0];
   w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THE KREATOR — LIVE EDITOR</title><style>
@@ -3564,6 +3570,8 @@ function kOpenLiveEditor(){
   w.document.close();
 }
 
+/* Hidden menu-footer entry: a single tap never opens THE KREATOR. */
+(()=>{const secret=document.getElementById("kreatorSecretTrigger");if(!secret)return;let holdTimer=null,opened=false;const cancel=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;};secret.addEventListener("pointerdown",event=>{if(event.button!==undefined&&event.button!==0)return;opened=false;cancel();holdTimer=setTimeout(()=>{opened=true;openKreator();},4000);});["pointerup","pointercancel","pointerleave","blur"].forEach(type=>secret.addEventListener(type,cancel));secret.addEventListener("click",event=>{event.preventDefault();if(!opened)cancel();});secret.addEventListener("contextmenu",event=>event.preventDefault());})();
 
 </script>
 
