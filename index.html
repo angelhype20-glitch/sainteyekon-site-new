@@ -3220,7 +3220,7 @@ function renderThunderkonCover(){
   // THUNDERKON belongs to the Halloween collection manager. Read its saved
   // collection files first; the legacy content[] fallback is retained.
   const era=(kState.halloween&&kState.halloween.THUNDERKON)||((DATA.halloween||{}).THUNDERKON)||{};
-  const resolve=(value)=>/^https?:\\/\\//i.test(value||"")?value:(era.folder||"")+(value||"");
+  const resolve=(value)=>((value||"").startsWith("http://")||(value||"").startsWith("https://"))?value:(era.folder||"")+(value||"");
   const collectionFiles=(era.files||[]).map(resolve).filter(Boolean);
   const legacyEntries=(kState.content||[]).filter(item=>item.type==="thunderkon"&&item.image).map(item=>item.image);
   const entries=collectionFiles.length?collectionFiles:legacyEntries;
