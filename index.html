@@ -3279,8 +3279,8 @@ function kCollectionsApplyToData(){
   DATA.photocards={...DATA.photocards,...x.photocards};
   DATA.starMafia={...DATA.starMafia,...x.starMafia};
   DATA.angel={...DATA.angel,...x.angel};
-  const headings={saint:'#saint .section-head h2',birthday2023:'#birthday2023 .section-head h2',birthday2024:'#birthday2024 .section-head h2',birthday2025:'#birthday2025 .section-head h2',photocards:'#photocards .section-head h2',angel:'#angel .section-head h2'};
-  Object.entries(headings).forEach(([key,selector])=>{const el=document.querySelector(selector),title=x[key]?.title;if(el&&title)el.textContent=title;});
+  const headings={saint:'#saint .section-head h2',birthday2023:'#birthday2023 .section-head h2',birthday2024:'#birthday2024 .section-head h2',birthday2025:'#birthday2025 .section-head h2',photocards:'#photocards .section-head h2',starMafia:'#starMafia .star-mafia-title',angel:'#angel .section-head h2'};
+  Object.entries(headings).forEach(([key,selector])=>{const el=document.querySelector(selector),title=x[key]?.title;if(el&&title){if(key==='starMafia'){el.textContent=title.split(/\s+/).join('\n');el.style.whiteSpace='pre-line';}else el.textContent=title;}});
 }
 function kCollectionRenderStudio(){
   kEnsureCollections();
@@ -3316,7 +3316,7 @@ async function kCollectionUploadImages(){
   const item=kState.collections[key],uploaded=[];
   kStatus('kCollectionStatus','Uploading collection images in the selected order…');
   for(const file of files){
-    const safe=file.name.replace(/[^a-z0-9._-]/gi,'-'),path='collections/'+key+'/'+Date.now()+'-'+safe;
+    const safe=file.name.replace(/[^a-z0-9._-]/gi,'-'),path='collections/'+key+'/'+Date.now()+'-'+crypto.randomUUID()+'-'+safe;
     const {error}=await seSupabase.storage.from('site-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
     if(error){
       if(uploaded.length){kSnapshot();item.files=[...(item.files||[]),...uploaded];kCollectionsApplyToData();renderAll();initCollectionViewToggles();kPersistDraft();kCollectionLoadSelected();}
