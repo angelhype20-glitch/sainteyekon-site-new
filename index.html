@@ -3591,7 +3591,7 @@ function kPopulateLatestTargets(){
   const addGroup=(label,items)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;items.forEach(x=>{const o=document.createElement('option');o.value=x.value;o.textContent=x.label;group.appendChild(o);});select.appendChild(group);};
   const folders=[];
   const staticFolders=[['saint','SAINT EYEKON',DATA.saint],['birthday2023','BIRTHDAYS 2023',DATA.birthdays?.['2023']],['birthday2024','BIRTHDAYS 2024',DATA.birthdays?.['2024']],['birthday2025','BIRTHDAYS 2025',DATA.birthdays?.['2025']],['photocards','PHOTOKARDZ',DATA.photocards],['starMafia','STAR MAFIA ERA',DATA.starMafia],['angel','ANGEL’S VERSION',DATA.angel]];
-  staticFolders.forEach(([key,label,data])=>{if(data?.files?.length){folders.push({value:'folder:'+key,label:label+' · FULL COLLECTION'});data.files.forEach((file,i)=>folders.push({value:'photo:'+key+':'+i,label:label+' · '+file}));}});
+  staticFolders.forEach(([key,label,data])=>{if(data?.files?.length||data?.cover){folders.push({value:'folder:'+key,label:label+' · FULL COLLECTION'});if(data.cover)folders.push({value:'photo:'+key+':cover',label:label+' · FEATURED COVER'});(data.files||[]).forEach((file,i)=>folders.push({value:'photo:'+key+':'+i,label:label+' · '+file}));}});
   addGroup('PHOTO COLLECTIONS',folders);
   const halloween=Object.entries(kState.halloween||{}).map(([key,x])=>({value:'halloween:'+key,label:'HALLOWEEN · '+(x.title||key)}));
   addGroup('HALLOWEEN FOLDERS',halloween);
@@ -3609,7 +3609,7 @@ async function kOpenLatestTarget(target){
   if(kind==='folder'||kind==='photo'){
     const dataMap={saint:{section:'saint',data:DATA.saint},birthday2023:{section:'birthday2023',data:DATA.birthdays?.['2023']},birthday2024:{section:'birthday2024',data:DATA.birthdays?.['2024']},birthday2025:{section:'birthday2025',data:DATA.birthdays?.['2025']},photocards:{section:'photocards',data:DATA.photocards},starMafia:{section:'starMafia',data:DATA.starMafia},angel:{section:'angel',data:DATA.angel}};
     const entry=dataMap[key];if(!entry?.data)return;showSection(entry.section);
-    const files=kind==='photo'?[entry.data.files[Number(parts[2])]].filter(Boolean):entry.data.files||[];
+    const files=kind==='photo'?[parts[2]==='cover'?entry.data.cover:entry.data.files[Number(parts[2])]].filter(Boolean):entry.data.files||[];
     if(files.length){const sources=files.map(file=>/^https?:\/\//i.test(file)?file:kPublicAssetUrl(entry.data.folder+file));openHalloweenGallerySources(sources,kind==='photo'?files[0]:key.toUpperCase());}return;
   }
   if(kind==='magazine'){const index=(kState.magazines||[]).findIndex(x=>x.id===key);showSection('magazine');if(index>=0)setTimeout(()=>openKReader(index),80);return;}
