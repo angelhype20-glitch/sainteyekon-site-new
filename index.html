@@ -3425,11 +3425,12 @@ async function kSaveCloudDraft(){
   kState.magazines=(kState.magazines||[]).map((m,i)=>({...m,id:m.id||crypto.randomUUID(),position:i}));
   kState.content=(kState.content||[]).map((item,i)=>({...item,id:item.id||crypto.randomUUID(),position:i}));
   kPersistDraft();
-  const {error}=await seSupabase.from('se_editor_state').upsert({id:'main',payload:kState,updated_at:new Date().toISOString(),updated_by:seAdminUser.id},{onConflict:'id'});
+  const draftUpdatedAt=new Date().toISOString();
+  const {error}=await seSupabase.from('se_editor_state').upsert({id:'main',payload:kState,updated_at:draftUpdatedAt,updated_by:seAdminUser.id},{onConflict:'id'});
   if(error)throw error;
   const {data:saveCheck,error:saveVerifyError}=await seSupabase.from('se_editor_state').select('id,updated_at').eq('id','main').single();
   if(saveVerifyError)throw new Error('Cloud draft was not confirmed: '+saveVerifyError.message);
-  if(saveCheck?.id!=='main')throw new Error('Cloud draft verification returned an unexpected record.');
+  if(saveCheck?.id!=='main'||Date.parse(saveCheck.updated_at)!==Date.parse(draftUpdatedAt))throw new Error('Cloud draft verification did not confirm the latest save.');
   const revision=await kCreateRevision();
   if(revision.error)throw revision.error;
   return true;
@@ -3465,11 +3466,12 @@ async function kreatorPublish(){
     if(staleContent.length){const {error}=await seSupabase.from('site_content').update({visible:false}).in('id',staleContent);if(error)throw new Error('Could not unpublish removed content: '+error.message);}
     if(staleMagazines.length){const {error}=await seSupabase.from('magazines').update({published:false}).in('id',staleMagazines);if(error)throw new Error('Could not unpublish removed magazine issues: '+error.message);}
 
-    const {error}=await seSupabase.from('se_editor_published').upsert({id:'main',payload:kState,updated_at:new Date().toISOString()},{onConflict:'id'});
+    const publishedAt=new Date().toISOString();
+    const {error}=await seSupabase.from('se_editor_published').upsert({id:'main',payload:kState,updated_at:publishedAt},{onConflict:'id'});
     if(error)throw error;
     const {data:publishedCheck,error:verifyError}=await seSupabase.from('se_editor_published').select('id,updated_at').eq('id','main').single();
     if(verifyError)throw new Error('Publication could not be verified: '+verifyError.message);
-    if(publishedCheck?.id!=='main')throw new Error('Publication verification returned an unexpected record.');
+    if(publishedCheck?.id!=='main'||Date.parse(publishedCheck.updated_at)!==Date.parse(publishedAt))throw new Error('Publication verification did not confirm the latest release.');
     const revision=await kCreateRevision();
     if(revision.error)throw revision.error;
     kStatus('kSelectedLabel','Published successfully. The public document and database catalog are synchronized.','good');
