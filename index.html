@@ -198,8 +198,10 @@ body.menu-open .menu-button,body.menu-open .theme-button{visibility:hidden;opaci
   font-size:12px;
   word-break:break-word;
 }
-.kreator-secret-trigger{display:block;margin:14px auto 0;padding:3px 8px;border:0;background:transparent;color:var(--fg);font-size:13px;line-height:1;opacity:.16;cursor:default;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.kreator-secret-trigger:focus-visible{opacity:.5;outline:1px dotted currentColor;outline-offset:3px}
+.kreator-secret-trigger{display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;margin:18px auto 8px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 38%,transparent);border-radius:50%;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg);font-size:34px;line-height:1;opacity:.72;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease,transform .2s ease,border-color .2s ease}
+.kreator-secret-trigger:hover,.kreator-secret-trigger:active{opacity:1;transform:scale(1.06);border-color:var(--fg)}
+.kreator-secret-trigger:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:5px}
+@media(max-width:600px){.kreator-secret-trigger{width:64px;height:64px;min-width:64px;min-height:64px;font-size:38px;margin-top:20px}}
 
 /* SECTIONS */
 
@@ -904,7 +906,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
   <a class="menu-email" href="mailto:sainteyekon20@gmail.com">
     sainteyekon20@gmail.com
   </a>
-  <button class="kreator-secret-trigger" id="kreatorSecretTrigger" type="button" aria-label="Private administrator access">⭑</button>
+  <button class="kreator-secret-trigger" id="kreatorSecretTrigger" type="button" aria-label="Private administrator access — press and hold for four seconds" title="Mantén presionada la estrella durante 4 segundos para abrir THE KREATOR">⭑</button>
 
 </aside>
 
