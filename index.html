@@ -3252,7 +3252,7 @@ try {
   if (window.supabase?.createClient) seSupabase = window.supabase.createClient(SE_SUPABASE_URL, SE_SUPABASE_KEY);
 } catch (error) { console.error('Supabase initialization failed', error); }
 
-const K_DEFAULT = {version:3,styles:{},sections:{},pages:[],layers:[],magazines:[],content:[],collections:{},halloween:null,games:{},themes:{light:{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'},dark:{bg:'#000000',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#000000'}},updatedAt:null};
+const K_DEFAULT = {version:3,styles:{},sections:{},pages:[],layers:[],magazines:[],content:[],collections:{},liveEdits:[],halloween:null,games:{},themes:{light:{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'},dark:{bg:'#000000',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#000000'}},updatedAt:null};
 let kState = structuredClone(K_DEFAULT);
 
 function kCollectionSeed(){
@@ -3406,6 +3406,7 @@ async function kLoadPublishedState(){
     const {data:galleries,error:galleriesError}=await seSupabase.from('galleries').select('id,title,section_slug,cover_path,description,position').eq('published',true).order('position');
     kState.content=(kState.content||[]).filter(x=>x.published!==false);
     kState.magazines=(kState.magazines||[]).filter(x=>x.published!==false);
+    kState.liveEdits=Array.isArray(kState.liveEdits)?kState.liveEdits:[];
     kApplyKreatorState();
     if(!galleriesError)await kRenderPublicGalleries(galleries);
     else console.warn('Could not load published galleries',galleriesError);
@@ -3418,7 +3419,7 @@ async function kLoadPublishedState(){
 async function kCreateRevision(){if(!seSupabase||!seAdminUser)return {error:{message:'Administrator session required.'}};return await seSupabase.from('se_editor_revisions').insert({document_id:'main',snapshot:kState,created_by:seAdminUser.id});}
 async function kSaveCloudDraft(){
   if(!seSupabase||!seAdminUser)throw new Error('Sign in as the site administrator first.');
-  if(!Array.isArray(kState.liveEdits)){kState.liveEdits=(()=>{try{const parsed=JSON.parse(localStorage.getItem('se-kreator-live-edits')||'[]');return Array.isArray(parsed)?parsed:[];}catch(e){return [];}})();}
+  if(!Array.isArray(kState.liveEdits))kState.liveEdits=[];
   kState.magazines=(kState.magazines||[]).map((m,i)=>({...m,id:m.id||crypto.randomUUID(),position:i}));
   if(kState.magazines.length){
     const rows=kState.magazines.map((m,i)=>({id:m.id,title:m.title||'UNTITLED ISSUE',volume:m.volume||null,description:m.description||null,cover_path:m.cover||null,pdf_path:m.pdf||null,published:m.published===true,position:i}));
@@ -3649,7 +3650,7 @@ function kExportDraft(){const blob=new Blob([JSON.stringify(kState,null,2)],{typ
 const kOriginalApplyTheme=applyTheme;
 applyTheme=function(mode){kOriginalApplyTheme(mode);const actual=mode==='auto'?(media.matches?'dark':'light'):mode;const palette=actual==='dark'?{bg:'#000000',fg:'#f5f5f5',muted:'#aaaaaa',panel:'#000000'}:(kState.themes?.light||{bg:'#ffffff',fg:'#080808',muted:'#666666',panel:'#ffffff'});const r=document.documentElement.style;r.setProperty('--bg',palette.bg);r.setProperty('--fg',palette.fg);r.setProperty('--muted',palette.muted);r.setProperty('--panel',palette.panel);};
 function kApplyLiveEdits(){
-  try{const edits=Array.isArray(kState.liveEdits)?kState.liveEdits:JSON.parse(localStorage.getItem('se-kreator-live-edits')||'[]');edits.forEach(item=>{if(!item.selector||!item.selector.startsWith('#'))return;const el=document.querySelector(item.selector);if(!el)return;if(item.html!==undefined)el.innerHTML=item.html;if(item.style!==undefined){if(item.style)el.setAttribute('style',item.style);else el.removeAttribute('style');}if(item.src&&el.tagName==='IMG')el.src=item.src;});}catch(e){console.warn('Could not restore live editor draft',e);}
+  try{const edits=Array.isArray(kState.liveEdits)?kState.liveEdits:[];edits.forEach(item=>{if(!item.selector||!item.selector.startsWith('#'))return;const el=document.querySelector(item.selector);if(!el)return;if(item.html!==undefined)el.innerHTML=item.html;if(item.style!==undefined){if(item.style)el.setAttribute('style',item.style);else el.removeAttribute('style');}if(item.src&&el.tagName==='IMG')el.src=item.src;});}catch(e){console.warn('Could not restore live editor draft',e);}
 }
 
 /* Restore draft styling and content after the original sections are rendered. */
