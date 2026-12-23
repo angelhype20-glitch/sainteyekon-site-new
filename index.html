@@ -773,6 +773,8 @@ footer p{
 
 
 img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.photokard-title-tape{position:relative;display:inline-block;padding:0 .035em}
+.photokard-title-tape::after{content:"";position:absolute;left:-5%;right:-5%;top:53%;height:.2em;transform:rotate(-7deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 1px,transparent 1px 17px),linear-gradient(180deg,rgba(255,255,255,.78),rgba(232,232,232,.34) 48%,rgba(255,255,255,.72));border:1px solid rgba(255,255,255,.48);box-shadow:0 1px 4px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.7);pointer-events:none}
 #photoGrid .card{position:relative;isolation:isolate;background:transparent;overflow:visible;animation:photokardFloat 5s ease-in-out infinite;}
 #photoGrid .card::before,#photoGrid .card::after{content:"";position:absolute;z-index:3;width:42px;height:15px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(236,236,236,.46) 48%,rgba(255,255,255,.68));border:1px solid rgba(255,255,255,.48);box-shadow:0 2px 5px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.55);backdrop-filter:blur(1px)}
 #photoGrid .card::before{top:-5px;left:-9px;transform:rotate(-34deg)}
@@ -996,7 +998,7 @@ body.kreator-selecting [data-k-editable]:hover{outline:2px dashed #ffcc66!import
 <section id="photocards" class="site-section section">
   <div class="section-head">
     <p class="section-kicker">ARCHIVE</p>
-    <h2>PHOTOKARDZ</h2>
+    <h2>PHOTO<span class="photokard-title-tape">KARDZ</span></h2>
   </div>
   <div class="grid" id="photoGrid"></div>
 </section>
