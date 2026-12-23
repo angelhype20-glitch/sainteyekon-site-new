@@ -3312,6 +3312,7 @@ async function kLoadPublishedState(){
     kState={...structuredClone(K_DEFAULT),...data.payload};
     const {data:galleries,error:galleriesError}=await seSupabase.from('galleries').select('id,title,section_slug,cover_path,description,position').eq('published',true).order('position');
     kState.content=(kState.content||[]).filter(x=>x.published!==false);
+    kState.magazines=(kState.magazines||[]).filter(x=>x.published!==false);
     kApplyKreatorState();
     if(!galleriesError)await kRenderPublicGalleries(galleries);
     else console.warn('Could not load published galleries',galleriesError);
