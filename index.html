@@ -3584,7 +3584,7 @@ async function kOpenLiveEditor(){
   w.document.close();
 }
 
-document.addEventListener('contextmenu',event=>{if(event.target.closest('#photoGrid img,.halloween-cover img'))event.preventDefault();});
+document.addEventListener('contextmenu',event=>{if(event.target?.tagName==='IMG')event.preventDefault();});
 document.addEventListener('dragstart',event=>{if(event.target?.tagName==='IMG')event.preventDefault();});
 
 /* Hidden menu-footer entry: a single tap never opens THE KREATOR. */
