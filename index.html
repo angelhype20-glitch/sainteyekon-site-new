@@ -200,6 +200,10 @@ body.menu-open .menu-button,body.menu-open .theme-button{visibility:hidden;opaci
 }
 .se-home-tabs{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:min(900px,100%);margin:24px auto 8px}
 .se-home-tabs-list{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.se-home-tab-wrap{display:inline-flex;align-items:stretch;border:1px solid var(--muted)}
+.se-home-tab-wrap .se-home-tab{border:0}
+.se-home-tab-wrap .se-home-tab-remove{border:0;border-left:1px solid var(--muted);background:transparent;color:var(--fg);padding:0 7px;font:16px Arial,sans-serif;cursor:pointer}
+.se-home-tab-wrap .se-home-tab-remove:hover{background:var(--fg);color:var(--bg)}
 .se-home-tab,.se-home-tab-add{border:1px solid var(--muted);background:transparent;color:var(--fg);padding:9px 13px;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .se-home-tab:hover,.se-home-tab-add:hover{background:var(--fg);color:var(--bg);transform:translateY(-2px)}
 .se-home-tab-add{font-size:17px;line-height:10px;padding:9px 11px}
@@ -3582,7 +3586,7 @@ function kRenderHomeTabs(){
   const list=document.getElementById('seHomeTabsList'),add=document.getElementById('seHomeTabAdd');if(!list||!add)return;
   list.innerHTML='';
   const tabs=Array.isArray(kState.homeTabs)?kState.homeTabs:[];
-  tabs.forEach(tab=>{if(!tab?.target||!document.getElementById(tab.target))return;const button=document.createElement('button');button.type='button';button.className='se-home-tab';button.textContent=tab.label||tab.target;button.addEventListener('click',()=>{if(tab.target==='theLatezt'){showSection('home');setTimeout(()=>document.getElementById('theLatezt')?.scrollIntoView({behavior:'smooth',block:'center'}),180);}else showSection(tab.target);});list.appendChild(button);});
+  tabs.forEach((tab,index)=>{if(!tab?.target||!document.getElementById(tab.target))return;const wrap=document.createElement('span');wrap.className='se-home-tab-wrap';const button=document.createElement('button');button.type='button';button.className='se-home-tab';button.textContent=tab.label||tab.target;button.draggable=!!seAdminUser;button.addEventListener('click',()=>{if(tab.target==='theLatezt'){showSection('home');setTimeout(()=>document.getElementById('theLatezt')?.scrollIntoView({behavior:'smooth',block:'center'}),180);}else showSection(tab.target);});button.addEventListener('dragstart',event=>{if(seAdminUser)event.dataTransfer.setData('text/plain',String(index));});button.addEventListener('dragover',event=>{if(seAdminUser)event.preventDefault();});button.addEventListener('drop',event=>{if(!seAdminUser)return;event.preventDefault();const from=Number(event.dataTransfer.getData('text/plain')),items=kState.homeTabs||[];if(!Number.isInteger(from)||from<0||from>=items.length||from===index)return;const moved=items.splice(from,1)[0];items.splice(index,0,moved);kPersistDraft();kRenderHomeTabs();});wrap.appendChild(button);if(seAdminUser){const remove=document.createElement('button');remove.type='button';remove.className='se-home-tab-remove';remove.textContent='×';remove.title='Remove this homepage shortcut';remove.addEventListener('click',()=>{kSnapshot();kState.homeTabs.splice(index,1);kPersistDraft();kRenderHomeTabs();});wrap.appendChild(remove);}list.appendChild(wrap);});
   add.hidden=!seAdminUser;
 }
 function kOpenHomeTabCreator(){if(!seAdminUser)return;kRenderHomeTabs();document.getElementById('seHomeTabCreator').hidden=false;document.getElementById('seHomeTabLabel').focus();}
